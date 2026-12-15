@@ -14,8 +14,8 @@ Client -> UI : Choisit une annonce et des dates, clique sur Réserver
 UI -> GW : POST /api/reservations (jeton JWT)
 GW -> GW : Vérifie le jeton JWT
 note right of GW : Trouve booking-service grâce à Eureka
-GW -> BS : POST /reservations
-BS -> LS : GET /annonces/{id}/disponibilite
+GW -> BS : POST /api/reservations
+BS -> LS : GET /api/annonces/{id}/disponibilite
 LS --> BS : Disponibilité, capacité, prix par nuit
 
 alt Dates indisponibles ou capacité dépassée
@@ -25,20 +25,20 @@ alt Dates indisponibles ou capacité dépassée
 else Dates disponibles
   BS -> BS : Calcule le prix total
   BS -> BS : Crée la réservation (EN_ATTENTE)
-  BS -> LS : PUT /annonces/{id}/periodes (dates RESERVEE)
+  BS -> LS : PUT /api/annonces/{id}/periodes (dates RESERVEE)
   LS --> BS : OK
-  BS -> PS : POST /paiements
+  BS -> PS : POST /api/paiements
   PS -> PS : Traite le paiement (simulé)
   PS --> BS : Résultat du paiement
 
   alt Paiement réussi
     BS -> BS : Passe la réservation à CONFIRMEE
-    BS -> NS : POST /notifications (RESERVATION_CONFIRMEE)
+    BS -> NS : POST /api/notifications (RESERVATION_CONFIRMEE)
     BS --> GW : 201 Créée (CONFIRMEE)
     GW --> UI : Réservation confirmée
     UI --> Client : Affiche la confirmation
   else Paiement échoué
-    BS -> NS : POST /notifications (PAIEMENT_ECHOUE)
+    BS -> NS : POST /api/notifications (PAIEMENT_ECHOUE)
     BS --> GW : 402 Paiement requis (EN_ATTENTE)
     GW --> UI : Paiement refusé
     UI --> Client : Informe que la réservation reste en attente
