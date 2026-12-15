@@ -1,0 +1,49 @@
+@startuml
+title Diagramme de composants - Plateforme de location de vacances
+skinparam componentStyle rectangle
+
+actor Utilisateur
+component "web-ui\n(Thymeleaf)" as UI
+component "api-gateway" as GW
+component "discovery-server\n(Eureka)" as EU
+
+rectangle "Microservices métier" as MS {
+  component "user-service" as US
+  component "property-service" as PRS
+  component "listing-service" as LS
+  component "booking-service" as BS
+  component "payment-service" as PAS
+  component "review-service" as RS
+  component "notification-service" as NS
+}
+
+node "Serveur PostgreSQL" {
+  database "user_db" as DB_US
+  database "property_db" as DB_PRS
+  database "listing_db" as DB_LS
+  database "booking_db" as DB_BS
+  database "payment_db" as DB_PAS
+  database "review_db" as DB_RS
+  database "notification_db" as DB_NS
+}
+
+Utilisateur --> UI : HTTP
+UI --> GW : REST / JSON
+GW --> MS : routage des requêtes
+GW ..> EU : localise les services
+MS ..> EU : s'enregistre
+
+BS --> LS : REST
+BS --> PAS : REST
+BS --> NS : REST
+LS --> PRS : REST
+RS --> BS : REST
+
+US --> DB_US
+PRS --> DB_PRS
+LS --> DB_LS
+BS --> DB_BS
+PAS --> DB_PAS
+RS --> DB_RS
+NS --> DB_NS
+@enduml
