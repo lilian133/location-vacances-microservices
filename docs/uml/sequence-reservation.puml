@@ -1,0 +1,47 @@
+@startuml
+title Réservation d'un logement avec paiement
+autonumber
+
+actor Client
+participant "Interface web" as UI
+participant "API Gateway" as GW
+participant "booking-service" as BS
+participant "listing-service" as LS
+participant "payment-service" as PS
+participant "notification-service" as NS
+
+Client -> UI : Choisit une annonce et des dates, clique sur Réserver
+UI -> GW : POST /api/reservations (jeton JWT)
+GW -> GW : Vérifie le jeton JWT
+note right of GW : Trouve booking-service grâce à Eureka
+GW -> BS : POST /reservations
+BS -> LS : GET /annonces/{id}/disponibilite
+LS --> BS : Disponibilité, capacité, prix par nuit
+
+alt Dates indisponibles ou capacité dépassée
+  BS --> GW : 409 Conflit
+  GW --> UI : Réservation refusée
+  UI --> Client : Affiche le message d'erreur
+else Dates disponibles
+  BS -> BS : Calcule le prix total
+  BS -> BS : Crée la réservation (EN_ATTENTE)
+  BS -> LS : PUT /annonces/{id}/periodes (dates RESERVEE)
+  LS --> BS : OK
+  BS -> PS : POST /paiements
+  PS -> PS : Traite le paiement (simulé)
+  PS --> BS : Résultat du paiement
+
+  alt Paiement réussi
+    BS -> BS : Passe la réservation à CONFIRMEE
+    BS -> NS : POST /notifications (RESERVATION_CONFIRMEE)
+    BS --> GW : 201 Créée (CONFIRMEE)
+    GW --> UI : Réservation confirmée
+    UI --> Client : Affiche la confirmation
+  else Paiement échoué
+    BS -> NS : POST /notifications (PAIEMENT_ECHOUE)
+    BS --> GW : 402 Paiement requis (EN_ATTENTE)
+    GW --> UI : Paiement refusé
+    UI --> Client : Informe que la réservation reste en attente
+  end
+end
+@enduml
