@@ -21,3 +21,7 @@ eureka:
 jwt:
   secret: ${JWT_SECRET}
   expiration-ms: 3600000
+
+admin:
+  email: ${ADMIN_EMAIL:}
+  password: ${ADMIN_PASSWORD:}
