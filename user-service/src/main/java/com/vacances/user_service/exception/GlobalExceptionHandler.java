@@ -29,4 +29,14 @@ public class GlobalExceptionHandler {
                 .forEach(e -> erreurs.put(e.getField(), e.getDefaultMessage()));
         return ResponseEntity.badRequest().body(erreurs);
     }
+
+    @ExceptionHandler(InvalidCredentialsException.class)
+    public ResponseEntity<Map<String, String>> unauthorized(InvalidCredentialsException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(Map.of("erreur", ex.getMessage()));
+    }
+
+    @ExceptionHandler(AccountDisabledException.class)
+    public ResponseEntity<Map<String, String>> forbidden(AccountDisabledException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(Map.of("erreur", ex.getMessage()));
+    }
 }
