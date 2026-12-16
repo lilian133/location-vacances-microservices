@@ -1,0 +1,208 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam nodesep 70
+skinparam ranksep 90
+skinparam linetype ortho
+hide empty members
+
+package "user-service" {
+  class Utilisateur {
+    id : Long
+    nom : String
+    prenom : String
+    email : String
+    motDePasse : String
+    telephone : String
+    actif : boolean
+    agenceId : Long
+  }
+  enum Role {
+    ADMIN
+    AGENT
+    PROPRIETAIRE
+    CLIENT
+  }
+  Utilisateur --> Role : role
+}
+
+package "property-service" {
+  class Agence {
+    id : Long
+    nom : String
+    ville : String
+    telephone : String
+    email : String
+  }
+  class Proprietaire {
+    id : Long
+    nom : String
+    prenom : String
+    email : String
+    telephone : String
+    adresse : String
+    utilisateurId : Long
+  }
+  class Logement {
+    id : Long
+    nom : String
+    adresse : String
+    ville : String
+    capacite : int
+    nombreChambres : int
+    prixParNuit : BigDecimal
+    description : String
+    actif : boolean
+  }
+  class Equipement {
+    id : Long
+    nom : String
+  }
+  class Photo {
+    id : Long
+    url : String
+  }
+  enum TypeLogement {
+    APPARTEMENT
+    VILLA
+    RIAD
+    STUDIO
+    MAISON
+  }
+  Agence "1" -- "*" Logement
+  Proprietaire "1" -- "*" Logement
+  Logement "*" -- "*" Equipement
+  Logement "1" *-- "*" Photo
+  Logement --> TypeLogement : type
+}
+
+package "listing-service" {
+  class Annonce {
+    id : Long
+    logementId : Long
+    titre : String
+    description : String
+    ville : String
+    capacite : int
+    prixParNuit : BigDecimal
+    datePublication : LocalDate
+  }
+  class PeriodeDisponibilite {
+    id : Long
+    dateDebut : LocalDate
+    dateFin : LocalDate
+  }
+  class TarifSaisonnier {
+    id : Long
+    dateDebut : LocalDate
+    dateFin : LocalDate
+    prixParNuit : BigDecimal
+  }
+  enum StatutAnnonce {
+    BROUILLON
+    PUBLIEE
+    RETIREE
+  }
+  enum StatutPeriode {
+    DISPONIBLE
+    BLOQUEE
+    RESERVEE
+  }
+  Annonce "1" *-- "*" PeriodeDisponibilite
+  Annonce "1" *-- "*" TarifSaisonnier
+  Annonce --> StatutAnnonce : statut
+  PeriodeDisponibilite --> StatutPeriode : statut
+}
+
+package "booking-service" {
+  class Reservation {
+    id : Long
+    clientId : Long
+    annonceId : Long
+    dateArrivee : LocalDate
+    dateDepart : LocalDate
+    nbVoyageurs : int
+    prixTotal : BigDecimal
+    dateCreation : LocalDateTime
+  }
+  class Sejour {
+    id : Long
+    dateCheckIn : LocalDateTime
+    dateCheckOut : LocalDateTime
+  }
+  enum StatutReservation {
+    EN_ATTENTE
+    CONFIRMEE
+    ANNULEE
+    TERMINEE
+  }
+  enum StatutSejour {
+    A_VENIR
+    EN_COURS
+    TERMINE
+  }
+  Reservation "1" -- "0..1" Sejour
+  Reservation --> StatutReservation : statut
+  Sejour --> StatutSejour : statut
+}
+
+package "payment-service" {
+  class Paiement {
+    id : Long
+    reservationId : Long
+    montant : BigDecimal
+    reference : String
+    datePaiement : LocalDateTime
+  }
+  enum MethodePaiement {
+    CARTE
+    VIREMENT
+    ESPECES
+  }
+  enum StatutPaiement {
+    EN_ATTENTE
+    PAYE
+    ECHOUE
+    REMBOURSE
+  }
+  Paiement --> MethodePaiement : methode
+  Paiement --> StatutPaiement : statut
+}
+
+package "review-service" {
+  class Avis {
+    id : Long
+    sejourId : Long
+    clientId : Long
+    logementId : Long
+    note : int
+    commentaire : String
+    dateAvis : LocalDate
+  }
+}
+
+package "notification-service" {
+  class Notification {
+    id : Long
+    destinataireId : Long
+    message : String
+    dateEnvoi : LocalDateTime
+    lue : boolean
+  }
+  enum TypeNotification {
+    RESERVATION_CONFIRMEE
+    RESERVATION_ANNULEE
+    PAIEMENT_RECU
+    PAIEMENT_ECHOUE
+  }
+  Notification --> TypeNotification : type
+}
+
+Utilisateur ..> Agence : agenceId
+Proprietaire ..> Utilisateur : utilisateurId
+Annonce ..> Logement : logementId
+Reservation ..> Annonce : annonceId
+Reservation ..> Utilisateur : clientId
+Paiement ..> Reservation : reservationId
+Avis ..> Sejour : sejourId
+Notification ..> Utilisateur : destinataireId
+@enduml

@@ -1,0 +1,44 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: api-gateway
+  cloud:
+    gateway:
+      server:
+        webflux:
+          routes:
+            - id: user-service
+              uri: lb://user-service
+              predicates:
+                - Path=/api/auth/**,/api/users/**
+            - id: property-service
+              uri: lb://property-service
+              predicates:
+                - Path=/api/agences/**,/api/proprietaires/**,/api/logements/**,/api/equipements/**
+            - id: listing-service
+              uri: lb://listing-service
+              predicates:
+                - Path=/api/annonces/**
+            - id: booking-service
+              uri: lb://booking-service
+              predicates:
+                - Path=/api/reservations/**,/api/sejours/**
+            - id: payment-service
+              uri: lb://payment-service
+              predicates:
+                - Path=/api/paiements/**
+            - id: review-service
+              uri: lb://review-service
+              predicates:
+                - Path=/api/avis/**
+            - id: notification-service
+              uri: lb://notification-service
+              predicates:
+                - Path=/api/notifications/**
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

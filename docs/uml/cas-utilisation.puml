@@ -1,0 +1,58 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+
+actor Client
+actor "Agent d'agence" as Agent
+actor "Propriétaire" as Proprio
+actor Administrateur as Admin
+
+rectangle "Plateforme de location de vacances" {
+  usecase "S'authentifier" as UC_AUTH
+  usecase "Gérer son profil" as UC_PROFIL
+  usecase "Rechercher des annonces" as UC_SEARCH
+  usecase "Consulter les disponibilités" as UC_DISPO
+  usecase "Réserver un logement" as UC_RES
+  usecase "Payer la réservation" as UC_PAY
+  usecase "Annuler une réservation" as UC_CANCEL
+  usecase "Consulter l'historique des séjours" as UC_HIST
+  usecase "Laisser un avis" as UC_AVIS
+
+  usecase "Gérer les propriétaires" as UC_PROP
+  usecase "Gérer les logements" as UC_LOG
+  usecase "Publier une annonce" as UC_ANN
+  usecase "Gérer disponibilités et tarifs" as UC_TARIF
+  usecase "Suivre réservations et paiements" as UC_SUIVI
+  usecase "Suivre les séjours" as UC_SEJ
+
+  usecase "Consulter logements et revenus" as UC_REV
+
+  usecase "Gérer utilisateurs et rôles" as UC_USERS
+  usecase "Consulter les statistiques" as UC_STAT
+}
+
+Client --> UC_AUTH
+Client --> UC_PROFIL
+Client --> UC_SEARCH
+Client --> UC_DISPO
+Client --> UC_RES
+Client --> UC_CANCEL
+Client --> UC_HIST
+Client --> UC_AVIS
+
+Agent --> UC_PROP
+Agent --> UC_LOG
+Agent --> UC_ANN
+Agent --> UC_TARIF
+Agent --> UC_SUIVI
+Agent --> UC_SEJ
+
+Proprio --> UC_REV
+
+Admin --> UC_USERS
+Admin --> UC_STAT
+
+UC_RES ..> UC_DISPO : <<include>>
+UC_RES ..> UC_PAY : <<include>>
+UC_RES ..> UC_AUTH : <<include>>
+@enduml
