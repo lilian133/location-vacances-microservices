@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Fiche du logement · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<a class="btn btn-ghost btn-sm mb-3" href="javascript:history.back()"><i class="bi bi-arrow-left"></i> Retour</a>
+<div th:if="${logement.photos != null and !logement.photos.isEmpty()}" class="galerie" data-galerie>
+  <img class="galerie-grande" data-galerie-grande th:src="${logement.photos[0].url}" alt="Photo">
+  <div class="vignettes" th:if="${logement.photos.size() > 1}"><img th:each="ph, st : ${logement.photos}" th:src="${ph.url}" th:attr="data-vignette=${ph.url}" th:classappend="${st.first} ? 'active'" alt="Miniature"></div>
+</div>
+<div class="galerie-vide photo-vide" th:unless="${logement.photos != null and !logement.photos.isEmpty()}"><i class="bi" th:classappend="${@fmt.icone(logement.type)}"></i></div>
+<div class="carte mt-4"><div class="carte-corps">
+  <div class="d-flex flex-wrap justify-content-between gap-2 mb-3"><h1 class="m-0 fs-2" th:text="${logement.nom}">Nom</h1>
+    <span th:if="${resume != null and resume.nombreAvis > 0}"><span class="stars" th:text="${@fmt.etoiles(resume.noteMoyenne)}">★</span> <span class="petit d-inline" th:text="${'(' + resume.nombreAvis + ' avis)'}">(3)</span></span></div>
+  <dl class="infos">
+    <div class="info"><dt><i class="bi bi-tag"></i> Type</dt><dd th:text="${@fmt.statut(logement.type)}">Villa</dd></div>
+    <div class="info"><dt><i class="bi bi-geo-alt"></i> Ville</dt><dd th:text="${logement.ville}">Agadir</dd></div>
+    <div class="info"><dt><i class="bi bi-people"></i> Capacité</dt><dd th:text="${logement.capacite + ' personnes'}">4</dd></div>
+    <div class="info"><dt><i class="bi bi-door-closed"></i> Chambres</dt><dd th:text="${logement.nombreChambres}">2</dd></div>
+    <div class="info"><dt><i class="bi bi-cash-coin"></i> Prix indicatif</dt><dd th:text="${@fmt.prix(logement.prixParNuit) + ' / nuit'}">80 €</dd></div>
+  </dl>
+  <p class="mt-3" th:text="${logement.description}">Description</p>
+  <div class="pastilles"><span th:each="e : ${logement.equipements}"><i class="bi bi-check2"></i> <span th:text="${e.nom}">Wifi</span></span></div>
+</div></div>
+<h2 class="fs-4 mt-4"><i class="bi bi-chat-heart text-danger"></i> Avis</h2>
+<div class="avis-carte" th:each="v : ${avis}"><span class="stars" th:text="${@fmt.etoiles(v.note)}">★★★★★</span> <span class="petit d-inline ms-2" th:text="${@fmt.date(v.dateAvis)}">date</span><p class="m-0 mt-1" th:text="${v.commentaire}">Commentaire</p></div>
+<p class="text-muted" th:if="${avis.isEmpty()}">Aucun avis pour l'instant.</p>
+</main>
+</body>
+</html>

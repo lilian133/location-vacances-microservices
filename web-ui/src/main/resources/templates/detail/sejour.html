@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Détail du séjour · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<a class="btn btn-ghost btn-sm mb-3" th:href="@{${retour}}"><i class="bi bi-arrow-left"></i> Retour à la liste</a>
+<div class="page-head">
+  <div><h1><i class="bi bi-luggage"></i> Séjour n° <span th:text="${s.id}">1</span></h1><p class="sous" th:if="${logement != null}" th:text="${logement.nom + ' · ' + logement.ville}">Logement</p></div>
+  <div class="page-actions"><span class="badge-soft fs-6" th:classappend="${'b-' + @fmt.badge(s.statut)}" th:text="${@fmt.statut(s.statut)}">Statut</span>
+    <a class="btn btn-soft" th:href="@{/reservations/{id}(id=${s.reservationId})}"><i class="bi bi-receipt"></i> Voir la réservation</a></div>
+</div>
+<div class="carte mb-4"><div class="carte-corps"><div class="etapes">
+  <div class="etape fait"><div class="rond"><i class="bi bi-calendar-check"></i></div>Réservé</div>
+  <div class="etape" th:classappend="${s.statut != 'A_VENIR'} ? 'fait'"><div class="rond"><i class="bi bi-box-arrow-in-right"></i></div>Arrivée</div>
+  <div class="etape" th:classappend="${s.statut == 'TERMINE'} ? 'fait'"><div class="rond"><i class="bi bi-flag"></i></div>Départ</div>
+</div></div></div>
+<div class="grille-detail">
+  <div class="carte"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-calendar-range"></i> Dates</div>
+    <dl class="infos">
+      <div class="info"><dt><i class="bi bi-box-arrow-in-right"></i> Arrivée prévue</dt><dd th:text="${@fmt.date(s.dateArrivee)}">d</dd></div>
+      <div class="info"><dt><i class="bi bi-box-arrow-right"></i> Départ prévu</dt><dd th:text="${@fmt.date(s.dateDepart)}">d</dd></div>
+      <div class="info"><dt><i class="bi bi-moon-stars"></i> Nuits</dt><dd th:text="${@fmt.nuits(s.dateArrivee, s.dateDepart)}">3</dd></div>
+      <div class="info"><dt><i class="bi bi-door-open"></i> Check-in réel</dt><dd th:text="${s.dateCheckIn != null ? @fmt.dt(s.dateCheckIn) : '—'}">—</dd></div>
+      <div class="info"><dt><i class="bi bi-door-closed"></i> Check-out réel</dt><dd th:text="${s.dateCheckOut != null ? @fmt.dt(s.dateCheckOut) : '—'}">—</dd></div>
+      <div class="info" th:if="${r != null}"><dt><i class="bi bi-people"></i> Voyageurs</dt><dd th:text="${r.nbVoyageurs}">2</dd></div>
+      <div class="info" th:if="${r != null}"><dt><i class="bi bi-cash-stack"></i> Montant</dt><dd th:text="${@fmt.prix(r.prixTotal)}">0 €</dd></div>
+    </dl></div></div>
+  <div class="carte" th:if="${logement != null}"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-house-heart"></i> Le logement</div>
+    <div class="fw-semibold fs-5" th:text="${logement.nom}">Nom</div>
+    <div class="meta mb-2"><span><i class="bi bi-geo-alt-fill"></i><span th:text="${logement.adresse + ', ' + logement.ville}">adresse</span></span></div>
+    <a class="btn btn-soft btn-sm" th:href="@{/logements/{id}(id=${logement.id})}"><i class="bi bi-info-circle"></i> Voir le logement</a></div></div>
+  <div class="carte" th:if="${client != null}"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-person-vcard"></i> Le client</div>
+    <div class="d-flex align-items-center gap-3 mb-2"><span class="avatar avatar-lg" th:text="${@fmt.initiales(client.prenom, client.nom)}">AB</span><div><div class="fw-semibold" th:text="${client.prenom + ' ' + client.nom}">Nom</div><div class="petit" th:text="${client.email}">email</div></div></div>
+    <div class="petit"><i class="bi bi-telephone"></i> <span th:text="${client.telephone != null ? client.telephone : '—'}">06…</span></div></div></div>
+</div>
+
+<div class="d-flex gap-2 mt-4 flex-wrap" th:if="${user.staff}">
+  <form th:if="${s.statut == 'A_VENIR'}" th:action="@{/gestion/sejours/{id}/check-in(id=${s.id})}" method="post"><input th:replace="~{fragments :: csrf}"><input type="hidden" name="retour" th:value="${'/sejours/' + s.id}"><button class="btn btn-ocean" type="submit"><i class="bi bi-box-arrow-in-right"></i> Enregistrer l'arrivée</button></form>
+  <form th:if="${s.statut == 'EN_COURS'}" th:action="@{/gestion/sejours/{id}/check-out(id=${s.id})}" method="post"><input th:replace="~{fragments :: csrf}"><input type="hidden" name="retour" th:value="${'/sejours/' + s.id}"><button class="btn btn-sun" type="submit"><i class="bi bi-box-arrow-right"></i> Enregistrer le départ</button></form>
+</div>
+
+<div class="carte mt-4" th:if="${user.role == 'CLIENT' and s.statut == 'TERMINE'}"><div class="carte-corps">
+  <div class="carte-titre"><i class="bi bi-star-fill"></i> Votre avis sur ce séjour</div>
+  <form th:action="@{/client/avis}" method="post" class="row g-3">
+    <input th:replace="~{fragments :: csrf}"><input type="hidden" name="sejourId" th:value="${s.id}">
+    <div class="col-md-3"><label class="form-label" for="note">Note</label><select class="form-select" id="note" name="note"><option value="5">★★★★★ Excellent</option><option value="4">★★★★☆ Très bien</option><option value="3">★★★☆☆ Correct</option><option value="2">★★☆☆☆ Décevant</option><option value="1">★☆☆☆☆ Mauvais</option></select></div>
+    <div class="col-md-7"><label class="form-label" for="com">Commentaire</label><input class="form-control" id="com" name="commentaire" maxlength="500" placeholder="Racontez votre séjour…"></div>
+    <div class="col-md-2 d-flex align-items-end"><button class="btn btn-sun w-100" type="submit"><i class="bi bi-send"></i> Publier</button></div>
+  </form>
+</div></div>
+</main>
+</body>
+</html>

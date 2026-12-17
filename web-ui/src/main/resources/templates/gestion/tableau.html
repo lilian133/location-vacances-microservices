@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Tableau de bord · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="accueil-bandeau"><i class="bi bi-sun deco"></i><h1>Bonjour <span th:text="${user.prenom}">Prénom</span> 🌴</h1><p>Vue d'ensemble de l'activité des agences de location.</p></div>
+<div class="kpis">
+  <div class="kpi"><div class="ico g1"><i class="bi bi-buildings"></i></div><div class="val" th:text="${nbAgences}">0</div><div class="lib">Agences</div></div>
+  <div class="kpi"><div class="ico g2"><i class="bi bi-houses"></i></div><div class="val" th:text="${nbLogements}">0</div><div class="lib">Logements</div></div>
+  <div class="kpi"><div class="ico g3"><i class="bi bi-megaphone"></i></div><div class="val" th:text="${nbAnnonces}">0</div><div class="lib">Annonces</div></div>
+  <div class="kpi"><div class="ico g4"><i class="bi bi-calendar2-check"></i></div><div class="val" th:text="${nbReservations}">0</div><div class="lib">Réservations</div></div>
+  <div class="kpi"><div class="ico g2"><i class="bi bi-hourglass-split"></i></div><div class="val" th:text="${nbEnAttente}">0</div><div class="lib">En attente de paiement</div></div>
+  <div class="kpi"><div class="ico g3"><i class="bi bi-patch-check"></i></div><div class="val" th:text="${nbConfirmees}">0</div><div class="lib">Confirmées</div></div>
+  <div class="kpi"><div class="ico g1"><i class="bi bi-door-open"></i></div><div class="val" th:text="${nbEnCours}">0</div><div class="lib">Séjours en cours</div></div>
+  <div class="kpi"><div class="ico g4"><i class="bi bi-airplane"></i></div><div class="val" th:text="${nbAVenir}">0</div><div class="lib">Séjours à venir</div></div>
+</div>
+<div class="raccourcis mb-4">
+  <a class="raccourci" th:href="@{/gestion/logements}"><i class="bi bi-plus-circle"></i> Ajouter un logement</a>
+  <a class="raccourci" th:href="@{/gestion/annonces}"><i class="bi bi-megaphone"></i> Gérer les annonces</a>
+  <a class="raccourci" th:href="@{/gestion/reservations}"><i class="bi bi-calendar2-check"></i> Réservations</a>
+  <a class="raccourci" th:href="@{/gestion/sejours}"><i class="bi bi-luggage"></i> Séjours</a>
+</div>
+<h2 class="fs-4 mb-3"><i class="bi bi-clock-history text-danger"></i> Dernières réservations</h2>
+<div class="table-carte" th:if="${!recentes.isEmpty()}"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Réf.</th><th>Client</th><th>Annonce</th><th>Séjour</th><th>Total</th><th>Statut</th><th></th></tr></thead><tbody>
+<tr th:each="r : ${recentes}"><td><strong>#<span th:text="${r.id}">1</span></strong></td><td th:text="${clients.get(r.clientId.toString())}">Client</td><td th:text="${titres.get(r.annonceId.toString())}">Annonce</td>
+<td><span th:text="${@fmt.date(r.dateArrivee) + ' → ' + @fmt.date(r.dateDepart)}">dates</span></td><td th:text="${@fmt.prix(r.prixTotal)}">0</td>
+<td><span class="badge-soft" th:classappend="${'b-' + @fmt.badge(r.statut)}" th:text="${@fmt.statut(r.statut)}">s</span></td>
+<td class="text-end"><a class="btn btn-soft btn-sm" th:href="@{/reservations/{id}(id=${r.id})}"><i class="bi bi-eye"></i> Détails</a></td></tr></tbody></table></div></div>
+<div th:if="${recentes.isEmpty()}"><div class="vide"><div class="vide-ico"><i class="bi bi-calendar2-x"></i></div><h3>Aucune réservation</h3><p>Les réservations des clients apparaîtront ici.</p></div></div>
+</main>
+</body>
+</html>

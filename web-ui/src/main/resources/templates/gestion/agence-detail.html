@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Fiche agence · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<a class="btn btn-ghost btn-sm mb-3" th:href="@{/gestion/agences}"><i class="bi bi-arrow-left"></i> Toutes les agences</a>
+<div class="page-head">
+  <div><h1><i class="bi bi-buildings"></i> <span th:text="${agence.nom}">Agence</span></h1></div>
+  <div class="page-actions"><a class="btn btn-ocean" th:href="@{/gestion/agences/{id}/modifier(id=${agence.id})}"><i class="bi bi-pencil"></i> Modifier</a><form th:action="@{/gestion/agences/{id}/supprimer(id=${agence.id})}" method="post" data-confirm="Supprimer cette agence ?" class="d-inline"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft" type="submit"><i class="bi bi-trash3"></i> Supprimer</button></form></div>
+</div>
+<div class="carte mb-4"><div class="carte-corps"><dl class="infos">
+ <div class="info"><dt><i class="bi bi-hash"></i> Numéro</dt><dd th:text="${agence.id}">1</dd></div>
+ <div class="info"><dt><i class="bi bi-geo-alt"></i> Ville</dt><dd th:text="${agence.ville}">Ville</dd></div>
+ <div class="info"><dt><i class="bi bi-telephone"></i> Téléphone</dt><dd th:text="${agence.telephone != null ? agence.telephone : '—'}">—</dd></div>
+ <div class="info"><dt><i class="bi bi-envelope"></i> E-mail</dt><dd th:text="${agence.email != null ? agence.email : '—'}">—</dd></div></dl></div></div>
+<h2 class="fs-4"><i class="bi bi-houses text-danger"></i> Logements de l'agence (<span th:text="${logements.size()}">0</span>)</h2>
+<div class="table-carte" th:if="${!logements.isEmpty()}"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Logement</th><th>Ville</th><th>Capacité</th><th>Prix</th><th>État</th><th></th></tr></thead><tbody>
+<tr th:each="l : ${logements}"><td><i class="bi me-2 text-info" th:classappend="${@fmt.icone(l.type)}"></i><strong th:text="${l.nom}">Nom</strong></td><td th:text="${l.ville}">Ville</td><td th:text="${l.capacite}">4</td><td th:text="${@fmt.prix(l.prixParNuit)}">0</td>
+<td><span class="badge-soft" th:classappend="${l.actif} ? 'b-success' : 'b-secondary'" th:text="${l.actif} ? 'Actif' : 'Inactif'">Actif</span></td>
+<td class="text-end"><a class="btn btn-soft btn-sm" th:href="@{/gestion/logements/{id}(id=${l.id})}"><i class="bi bi-eye"></i> Détails</a></td></tr></tbody></table></div></div>
+<p class="text-muted" th:if="${logements.isEmpty()}">Aucun logement rattaché à cette agence.</p>
+</main>
+</body>
+</html>

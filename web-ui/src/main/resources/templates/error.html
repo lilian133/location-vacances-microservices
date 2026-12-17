@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Oups · Location Vacances</title></head>
+<body>
+<main>
+  <div class="vide">
+    <div class="vide-ico"><i class="bi bi-cloud-lightning-rain"></i></div>
+    <h3>Oups, la marée a emporté cette page</h3>
+    <p th:text="${error != null ? error : 'Une erreur est survenue.'}">Message</p>
+    <p class="petit">Code : <span th:text="${status}">500</span></p>
+    <a class="btn btn-ocean" th:href="@{/}"><i class="bi bi-house"></i> Retour à l'accueil</a>
+    <a class="btn btn-ghost" href="javascript:history.back()"><i class="bi bi-arrow-left"></i> Page précédente</a>
+  </div>
+</main>
+</body>
+</html>

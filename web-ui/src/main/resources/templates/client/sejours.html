@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Mes séjours · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="page-head">
+  <div><h1><i class="bi bi-luggage"></i> Mes séjours</h1><p class="sous">Vos séjours à venir, en cours et passés.</p></div>
+  <div class="page-actions"></div>
+</div><form th:action="@{/client/sejours}" method="get" class="filtres" role="search"><label class="champ-icone"><i class="bi bi-search"></i><input type="search" name="q" th:value="${f.q}" placeholder="Réf., logement, client…" aria-label="Recherche"></label><select name="statut" class="form-select" aria-label="Tous les statuts"><option value="">Tous les statuts</option><option th:each="s : ${statuts}" th:value="${s}" th:text="${@fmt.statut(s)}" th:selected="${s == f.statut}">x</option></select><label class="champ-date"><span>Du</span><input type="date" name="du" th:value="${f.du}"></label><label class="champ-date"><span>Au</span><input type="date" name="au" th:value="${f.au}"></label><button class="btn btn-ocean" type="submit"><i class="bi bi-funnel"></i> Filtrer</button><a class="btn btn-ghost" th:href="@{/client/sejours}"><i class="bi bi-x-circle"></i> Réinitialiser</a></form><div class="table-carte" th:unless="${p.vide}"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th scope="col">Réf.</th><th scope="col">Logement</th><th scope="col">Dates</th><th scope="col">Statut</th><th scope="col"></th></tr></thead>
+<tbody>
+<tr th:each="s : ${p.elements}">
+  <td><strong>#<span th:text="${s.id}">1</span></strong></td>
+  
+  <td th:text="${noms.get(s.logementId.toString())}">Logement</td>
+  <td><span th:text="${@fmt.date(s.dateArrivee)}">d</span> <i class="bi bi-arrow-right text-muted"></i> <span th:text="${@fmt.date(s.dateDepart)}">d</span><span class="petit" th:text="${@fmt.nuits(s.dateArrivee, s.dateDepart) + ' nuit(s)'}">2 nuits</span></td>
+  <td><span class="badge-soft" th:classappend="${'b-' + @fmt.badge(s.statut)}" th:text="${@fmt.statut(s.statut)}">statut</span></td>
+  <td class="text-end"><div class="actions-ligne"><a class="btn btn-soft btn-sm" th:href="@{/sejours/{id}(id=${s.id})}"><i class="bi bi-eye"></i> Détails</a></div></td>
+</tr>
+</tbody></table></div></div>
+<div class="vide" th:if="${p.vide}"><div class="vide-ico"><i class="bi bi-luggage"></i></div><h3>Aucun séjour</h3><p>Vos séjours apparaîtront ici après le paiement d'une réservation.</p></div><div th:replace="~{fragments :: pagination(${p})}"></div>
+</main>
+</body>
+</html>
