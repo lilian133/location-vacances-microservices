@@ -57,6 +57,8 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
             roles("*", "/api/logements/**", "ADMIN", "AGENT"),
             roles("*", "/api/equipements/**", "ADMIN", "AGENT"),
             roles("*", "/api/annonces/**", "ADMIN", "AGENT"),
+            roles("PUT", "/api/avis/**", "CLIENT"),
+            roles("DELETE", "/api/avis/**", "CLIENT", "ADMIN"),
             roles("POST", "/api/avis/**", "CLIENT"),
             authentifie("*", "/api/reservations/**"),
             authentifie("*", "/api/sejours/**"),
