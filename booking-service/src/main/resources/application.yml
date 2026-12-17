@@ -1,0 +1,27 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: booking-service
+  datasource:
+    url: jdbc:postgresql://localhost:5432/booking_db
+    username: postgres
+    password: ${DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: true
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
+
+booking:
+  # Une réservation non payée expire après ce délai (minutes) : 1440 = 24 h
+  expiration-minutes: 1440
+  # Fréquence de vérification des réservations expirées (millisecondes)
+  expiration-check-ms: 60000
+  # Annulation remboursée si l'arrivée est dans au moins ce nombre de jours
+  annulation-gratuite-jours: 7
