@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Clients · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="page-head">
+  <div><h1><i class="bi bi-people"></i> Clients</h1><p class="sous"><span th:if="${portee}">Les clients qui ont réservé un logement de votre agence.</span><span th:unless="${portee}">Les clients ayant au moins une réservation dans le réseau.</span></p></div>
+  <div class="page-actions"></div>
+</div><form th:action="@{/gestion/clients}" method="get" class="filtres" role="search"><label class="champ-icone"><i class="bi bi-search"></i><input type="search" name="q" th:value="${f.q}" placeholder="Nom, prénom, e-mail, téléphone…" aria-label="Recherche"></label><button class="btn btn-ocean" type="submit"><i class="bi bi-funnel"></i> Filtrer</button><a class="btn btn-ghost" th:href="@{/gestion/clients}"><i class="bi bi-x-circle"></i> Réinitialiser</a></form><div class="table-carte" th:unless="${p.vide}"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th scope="col">Client</th><th scope="col">Contact</th><th scope="col">Réservations</th><th scope="col">Dernier séjour</th><th scope="col"></th></tr></thead>
+<tbody>
+<tr th:each="c : ${p.elements}"><td><div class="cellule-user"><span class="avatar" th:text="${@fmt.initiales(c.prenom, c.nom)}">AB</span><div><strong th:text="${c.prenom + ' ' + c.nom}">Nom</strong><small th:text="${'n° ' + c.id}">n°</small></div></div></td>
+<td><div th:text="${c.email != null ? c.email : '—'}">email</div><small class="petit" th:text="${c.telephone != null ? c.telephone : ''}">tel</small></td>
+<td><span class="badge-soft b-info" th:text="${c.nbReservations}">1</span></td><td th:text="${@fmt.date(c.derniere)}">date</td>
+<td class="text-end"><a class="btn btn-soft btn-sm" th:href="@{/gestion/clients/{id}(id=${c.id})}"><i class="bi bi-eye"></i> Détails</a></td></tr>
+</tbody></table></div></div>
+<div class="vide" th:if="${p.vide}"><div class="vide-ico"><i class="bi bi-people"></i></div><h3>Aucun client</h3><p>Les clients apparaissent ici dès qu'ils réservent un logement.</p></div><div th:replace="~{fragments :: pagination(${p})}"></div>
+</main>
+</body>
+</html>

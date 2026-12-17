@@ -24,15 +24,17 @@ public class AnnonceGestionController {
 
     private final ApiClient api;
     private final Libelles libelles;
+    private final Portee portee;
 
-    public AnnonceGestionController(ApiClient api, Libelles libelles) {
+    public AnnonceGestionController(ApiClient api, Libelles libelles, Portee portee) {
         this.api = api;
         this.libelles = libelles;
+        this.portee = portee;
     }
 
     @GetMapping
     public String liste(@RequestParam(required = false) String q, @RequestParam(defaultValue = "1") int page, Model model) {
-        List<Map<String, Object>> liste = api.liste("/api/annonces").stream()
+        List<Map<String, Object>> liste = portee.annonces().stream()
                 .filter(a -> Texte.contient(q, a.get("titre"), a.get("ville"), a.get("id"))).toList();
         Pages.Page p = Pages.paginer(liste, page, 8, "/gestion/annonces", GestionController.filtre("q", q));
         model.addAttribute("p", p);
@@ -48,6 +50,7 @@ public class AnnonceGestionController {
 
     @GetMapping("/nouvelle")
     public String nouvelle(@RequestParam Long logementId, Model model) {
+        portee.exigerLogement(logementId);
         model.addAttribute("logement", api.objet("/api/logements/" + logementId));
         return "gestion/annonce-nouvelle";
     }
@@ -55,6 +58,7 @@ public class AnnonceGestionController {
     @PostMapping
     public String creer(@RequestParam Long logementId, @RequestParam String titre,
                         @RequestParam(required = false) String description, RedirectAttributes flash) {
+        portee.exigerLogement(logementId);
         Map<String, Object> a = api.post("/api/annonces", GestionController.corps("logementId", logementId,
                 "titre", titre, "description", description));
         flash.addFlashAttribute("ok", "Annonce créée en brouillon. Ouvrez des dates à la location, puis publiez-la.");

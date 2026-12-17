@@ -11,7 +11,7 @@
 <tbody>
 <tr th:each="s : ${p.elements}">
   <td><strong>#<span th:text="${s.id}">1</span></strong></td>
-  <td th:text="${clients.get(s.clientId.toString())}">Client</td>
+  <td><a th:href="@{/gestion/clients/{cid}(cid=${s.clientId})}" th:text="${clients.get(s.clientId.toString())}">Client</a></td>
   <td th:text="${noms.get(s.logementId.toString())}">Logement</td>
   <td><span th:text="${@fmt.date(s.dateArrivee)}">d</span> <i class="bi bi-arrow-right text-muted"></i> <span th:text="${@fmt.date(s.dateDepart)}">d</span><span class="petit" th:text="${@fmt.nuits(s.dateArrivee, s.dateDepart) + ' nuit(s)'}">2 nuits</span></td>
   <td><span class="badge-soft" th:classappend="${'b-' + @fmt.badge(s.statut)}" th:text="${@fmt.statut(s.statut)}">statut</span></td>

@@ -42,7 +42,7 @@ public class ProfilController {
         // Le nom affiché dans le menu doit suivre la modification
         SessionUser u = (SessionUser) session.getAttribute("user");
         session.setAttribute("user", new SessionUser(u.token(), u.id(), String.valueOf(maj.get("nom")),
-                String.valueOf(maj.get("prenom")), u.email(), u.role()));
+                String.valueOf(maj.get("prenom")), u.email(), u.role(), u.agenceId()));
         flash.addFlashAttribute("ok", "Vos informations ont été mises à jour.");
         return "redirect:/profil";
     }

@@ -11,7 +11,7 @@
 <tbody>
 <tr th:each="r : ${p.elements}">
   <td><strong>#<span th:text="${r.id}">1</span></strong></td>
-  <td th:text="${clients.get(r.clientId.toString())}">Client</td>
+  <td><a th:href="@{/gestion/clients/{cid}(cid=${r.clientId})}" th:text="${clients.get(r.clientId.toString())}">Client</a></td>
   <td th:text="${titres.get(r.annonceId.toString())}">Annonce</td>
   <td><span th:text="${@fmt.date(r.dateArrivee)}">d</span> <i class="bi bi-arrow-right text-muted"></i> <span th:text="${@fmt.date(r.dateDepart)}">d</span><span class="petit" th:text="${@fmt.nuits(r.dateArrivee, r.dateDepart) + ' nuit(s) · ' + r.nbVoyageurs + ' voyageur(s)'}">2 nuits</span></td>
   <td class="fw-semibold" th:text="${@fmt.prix(r.prixTotal)}">0 €</td>

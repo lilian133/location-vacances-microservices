@@ -74,7 +74,8 @@ public class AuthController {
                 (String) reponse.get("token"),
                 ((Number) u.get("id")).longValue(),
                 (String) u.get("nom"), (String) u.get("prenom"),
-                (String) u.get("email"), String.valueOf(u.get("role")));
+                (String) u.get("email"), String.valueOf(u.get("role")),
+                u.get("agenceId") instanceof Number n ? n.longValue() : null);
         req.getSession(true);
         req.changeSessionId(); // nouvel identifiant de session après connexion (anti fixation de session)
         req.getSession().setAttribute("user", user);

@@ -37,17 +37,30 @@ public class LogementGestionController {
     private final ApiClient api;
     private final Libelles libelles;
     private final Path dossierPhotos;
+    private final Portee portee;
 
-    public LogementGestionController(ApiClient api, Libelles libelles, Path dossierPhotos) {
+    public LogementGestionController(ApiClient api, Libelles libelles, Path dossierPhotos, Portee portee) {
         this.api = api;
         this.libelles = libelles;
         this.dossierPhotos = dossierPhotos;
+        this.portee = portee;
+    }
+
+    /** Un agent crée et modifie les logements pour sa propre agence, quoi que dise le formulaire. */
+    private Long agencePour(Long demandee) {
+        if (portee.limitee()) {
+            if (portee.agenceId() == null) {
+                throw new ApiException(403, "Votre compte n'est rattaché à aucune agence : contactez l'administrateur.");
+            }
+            return portee.agenceId();
+        }
+        return demandee;
     }
 
     @GetMapping
     public String liste(@RequestParam(required = false) String q, @RequestParam(required = false) String type,
                         @RequestParam(required = false) String etat, @RequestParam(defaultValue = "1") int page, Model model) {
-        List<Map<String, Object>> liste = api.liste("/api/logements").stream()
+        List<Map<String, Object>> liste = portee.logements().stream()
                 .filter(l -> Texte.contient(q, l.get("nom"), l.get("ville"), l.get("adresse")))
                 .filter(l -> type == null || type.isBlank() || type.equals(l.get("type")))
                 .filter(l -> etat == null || etat.isBlank() || ("actif".equals(etat) == Boolean.TRUE.equals(l.get("actif"))))
@@ -56,7 +69,7 @@ public class LogementGestionController {
         model.addAttribute("p", Pages.paginer(liste, page, PAR_PAGE, "/gestion/logements", f));
         model.addAttribute("f", f);
         model.addAttribute("types", TYPES);
-        model.addAttribute("agences", api.liste("/api/agences"));
+        model.addAttribute("agences", portee.limitee() ? List.of() : api.liste("/api/agences"));
         model.addAttribute("proprietaires", api.liste("/api/proprietaires"));
         model.addAttribute("equipements", api.liste("/api/equipements"));
         return "gestion/logements";
@@ -66,11 +79,11 @@ public class LogementGestionController {
     public String creer(@RequestParam String nom, @RequestParam String adresse, @RequestParam String ville,
                         @RequestParam int capacite, @RequestParam int nombreChambres, @RequestParam BigDecimal prixParNuit,
                         @RequestParam(required = false) String description, @RequestParam String type,
-                        @RequestParam Long agenceId, @RequestParam Long proprietaireId,
+                        @RequestParam(required = false) Long agenceId, @RequestParam Long proprietaireId,
                         @RequestParam(required = false) List<Long> equipementIds, RedirectAttributes flash) {
         Map<String, Object> l = api.post("/api/logements", GestionController.corps("nom", nom, "adresse", adresse,
                 "ville", ville, "capacite", capacite, "nombreChambres", nombreChambres, "prixParNuit", prixParNuit,
-                "description", description, "type", type, "agenceId", agenceId, "proprietaireId", proprietaireId,
+                "description", description, "type", type, "agenceId", agencePour(agenceId), "proprietaireId", proprietaireId,
                 "equipementIds", equipementIds == null ? List.of() : equipementIds));
         flash.addFlashAttribute("ok", "Logement créé. Ajoutez maintenant des photos.");
         return "redirect:/gestion/logements/" + l.get("id");
@@ -107,7 +120,7 @@ public class LogementGestionController {
         }
         model.addAttribute("idsEq", idsEq);
         model.addAttribute("types", TYPES);
-        model.addAttribute("agences", api.liste("/api/agences"));
+        model.addAttribute("agences", portee.limitee() ? List.of() : api.liste("/api/agences"));
         model.addAttribute("proprietaires", api.liste("/api/proprietaires"));
         model.addAttribute("equipements", api.liste("/api/equipements"));
         return "gestion/logement-form";
@@ -117,11 +130,11 @@ public class LogementGestionController {
     public String modifier(@PathVariable Long id, @RequestParam String nom, @RequestParam String adresse,
                            @RequestParam String ville, @RequestParam int capacite, @RequestParam int nombreChambres,
                            @RequestParam BigDecimal prixParNuit, @RequestParam(required = false) String description,
-                           @RequestParam String type, @RequestParam Long agenceId, @RequestParam Long proprietaireId,
+                           @RequestParam String type, @RequestParam(required = false) Long agenceId, @RequestParam Long proprietaireId,
                            @RequestParam(required = false) List<Long> equipementIds, RedirectAttributes flash) {
         api.put("/api/logements/" + id, GestionController.corpsComplet("nom", nom, "adresse", adresse, "ville", ville,
                 "capacite", capacite, "nombreChambres", nombreChambres, "prixParNuit", prixParNuit,
-                "description", description, "type", type, "agenceId", agenceId, "proprietaireId", proprietaireId,
+                "description", description, "type", type, "agenceId", agencePour(agenceId), "proprietaireId", proprietaireId,
                 "equipementIds", equipementIds == null ? List.of() : equipementIds));
         libelles.invalider();
         flash.addFlashAttribute("ok", "Logement modifié. Pensez à synchroniser son annonce pour recopier le prix, la capacité et les équipements.");
