@@ -1,7 +1,7 @@
 {
   "info": {
     "name": "Location vacances",
-    "description": "Collection de tests : user-service (authentification, utilisateurs, sécurité de la gateway) et property-service. À exécuter dans l'ordre avec le Collection Runner, services et gateway démarrés.",
+    "description": "Collection de tests : user-service (authentification, utilisateurs, sécurité de la gateway), property-service et listing-service. À exécuter dans l'ordre avec le Collection Runner, services et gateway démarrés.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "auth": {
@@ -1830,6 +1830,1528 @@
                 "exec": [
                   "pm.test(\"Code HTTP 400\", function () { pm.response.to.have.status(400); });",
                   "pm.test(\"Champ capacite signalé\", function () { pm.expect(pm.response.json()).to.have.property(\"capacite\"); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "listing-service",
+      "description": "Nécessite listing-service et property-service démarrés ; à exécuter après le dossier property-service.",
+      "item": [
+        {
+          "name": "L0. Réactiver le logement (property-service)",
+          "request": {
+            "method": "PATCH",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/logements/{{logementId}}/statut?actif=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "logements",
+                "{{logementId}}",
+                "statut"
+              ],
+              "query": [
+                {
+                  "key": "actif",
+                  "value": "true"
+                }
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Logement actif\", function () { pm.expect(pm.response.json().actif).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L1. Créer une annonce",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"logementId\": {{logementId}},\n  \"titre\": \"Villa Océan avec vue mer\",\n  \"description\": \"Villa de 3 chambres à Taghazout, à 5 minutes de la plage.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Brouillon par défaut\", function () { pm.expect(json.statut).to.eql(\"BROUILLON\"); });",
+                  "pm.test(\"Données copiées depuis le logement\", function () { pm.expect(json.ville).to.eql(\"Agadir\"); pm.expect(json.capacite).to.eql(6); pm.expect(Number(json.prixParNuit)).to.eql(950); pm.expect(json.equipements.length).to.eql(2); });",
+                  "pm.collectionVariables.set(\"annonceId\", json.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L2. Annonce en doublon pour le même logement",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"logementId\": {{logementId}},\n  \"titre\": \"Doublon\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L3. Annonce pour un logement inexistant",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"logementId\": 999999,\n  \"titre\": \"Inexistant\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 404\", function () { pm.response.to.have.status(404); });",
+                  "pm.test(\"Message\", function () { pm.expect(pm.response.json().erreur).to.include(\"Logement introuvable\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L4. Création d'annonce interdite au rôle CLIENT",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{clientToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"logementId\": {{logementId}},\n  \"titre\": \"Interdit\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 403\", function () { pm.response.to.have.status(403); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L5. Synchroniser avec le logement",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/synchroniser",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "synchroniser"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Ville toujours Agadir\", function () { pm.expect(pm.response.json().ville).to.eql(\"Agadir\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L6. Modifier l'annonce",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"titre\": \"Villa Océan - vue mer panoramique\",\n  \"description\": \"Villa rénovée, 3 chambres, piscine.\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Titre modifié\", function () { pm.expect(pm.response.json().titre).to.include(\"panoramique\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L7. Publier l'annonce",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/publier",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "publier"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Annonce publiée\", function () { pm.expect(json.statut).to.eql(\"PUBLIEE\"); pm.expect(json.datePublication).to.be.a(\"string\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L8. Ouvrir une période de disponibilité",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/periodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "periodes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"{{periodeDebut}}\",\n  \"dateFin\": \"{{periodeFin}}\",\n  \"statut\": \"DISPONIBLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const j = (n) => new Date(Date.now() + n * 86400000).toISOString().slice(0, 10);",
+                  "pm.collectionVariables.set(\"periodeDebut\", j(30));",
+                  "pm.collectionVariables.set(\"periodeFin\", j(60));",
+                  "pm.collectionVariables.set(\"sejourArrivee\", j(35));",
+                  "pm.collectionVariables.set(\"sejourDepart\", j(40));",
+                  "pm.collectionVariables.set(\"tarifFin\", j(37));",
+                  "pm.collectionVariables.set(\"horsPeriodeArrivee\", j(100));",
+                  "pm.collectionVariables.set(\"horsPeriodeDepart\", j(105));",
+                  "pm.collectionVariables.set(\"blocDebut\", j(36));",
+                  "pm.collectionVariables.set(\"blocFin\", j(38));"
+                ]
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Statut DISPONIBLE\", function () { pm.expect(pm.response.json().statut).to.eql(\"DISPONIBLE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L9. Période invalide (fin avant début)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/periodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "periodes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"{{periodeFin}}\",\n  \"dateFin\": \"{{periodeDebut}}\",\n  \"statut\": \"DISPONIBLE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L10. Période RESERVEE interdite via l'API publique",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/periodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "periodes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"{{periodeDebut}}\",\n  \"dateFin\": \"{{periodeFin}}\",\n  \"statut\": \"RESERVEE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L11. Ajouter un tarif saisonnier",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/tarifs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "tarifs"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"{{sejourArrivee}}\",\n  \"dateFin\": \"{{tarifFin}}\",\n  \"prixParNuit\": 1500.00\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Tarif enregistré\", function () { pm.expect(Number(pm.response.json().prixParNuit)).to.eql(1500); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L12. Lister les périodes (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/periodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "periodes"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Au moins une période\", function () { pm.expect(pm.response.json().length).to.be.above(0); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L13. Lister les tarifs (public)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/tarifs",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "tarifs"
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Un tarif\", function () { pm.expect(pm.response.json().length).to.eql(1); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L14. Disponibilité et prix total (2 nuits à 1500 + 3 nuits à 950)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/disponibilite?arrivee={{sejourArrivee}}&depart={{sejourDepart}}&voyageurs=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "disponibilite"
+              ],
+              "query": [
+                {
+                  "key": "arrivee",
+                  "value": "{{sejourArrivee}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{sejourDepart}}"
+                },
+                {
+                  "key": "voyageurs",
+                  "value": "4"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Disponible\", function () { pm.expect(json.disponible).to.be.true; });",
+                  "pm.test(\"5 nuits\", function () { pm.expect(json.nbNuits).to.eql(5); });",
+                  "pm.test(\"Prix total avec tarif saisonnier = 5850\", function () { pm.expect(Number(json.prixTotal)).to.eql(5850); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L15. Disponibilité - capacité dépassée",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/disponibilite?arrivee={{sejourArrivee}}&depart={{sejourDepart}}&voyageurs=10",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "disponibilite"
+              ],
+              "query": [
+                {
+                  "key": "arrivee",
+                  "value": "{{sejourArrivee}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{sejourDepart}}"
+                },
+                {
+                  "key": "voyageurs",
+                  "value": "10"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Indisponible pour capacité\", function () { pm.expect(json.disponible).to.be.false; pm.expect(json.raison).to.include(\"Capacité\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L16. Disponibilité - dates non ouvertes",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/disponibilite?arrivee={{horsPeriodeArrivee}}&depart={{horsPeriodeDepart}}&voyageurs=2",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "disponibilite"
+              ],
+              "query": [
+                {
+                  "key": "arrivee",
+                  "value": "{{horsPeriodeArrivee}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{horsPeriodeDepart}}"
+                },
+                {
+                  "key": "voyageurs",
+                  "value": "2"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "const json = pm.response.json();",
+                  "pm.test(\"Hors période ouverte\", function () { pm.expect(json.disponible).to.be.false; pm.expect(json.raison).to.include(\"non ouvertes\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L17. Disponibilité - dates invalides",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/disponibilite?arrivee={{sejourDepart}}&depart={{sejourArrivee}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "disponibilite"
+              ],
+              "query": [
+                {
+                  "key": "arrivee",
+                  "value": "{{sejourDepart}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{sejourArrivee}}"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 400\", function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L18. Recherche multicritères (trouve l'annonce)",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces?ville=agadir&voyageurs=4&arrivee={{sejourArrivee}}&depart={{sejourDepart}}&prixMax=2000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "agadir"
+                },
+                {
+                  "key": "voyageurs",
+                  "value": "4"
+                },
+                {
+                  "key": "arrivee",
+                  "value": "{{sejourArrivee}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{sejourDepart}}"
+                },
+                {
+                  "key": "prixMax",
+                  "value": "2000"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"L'annonce est dans les résultats\", function () { const ids = pm.response.json().map(a => String(a.id)); pm.expect(ids).to.include(String(pm.collectionVariables.get(\"annonceId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L19. Recherche avec un équipement inexistant",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces?ville=agadir&equipements=Sauna-inexistant",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "agadir"
+                },
+                {
+                  "key": "equipements",
+                  "value": "Sauna-inexistant"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"L'annonce n'est pas retournée\", function () { const ids = pm.response.json().map(a => String(a.id)); pm.expect(ids).to.not.include(String(pm.collectionVariables.get(\"annonceId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L20. Recherche avec un prix maximum trop bas",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces?ville=agadir&prixMax=100",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "agadir"
+                },
+                {
+                  "key": "prixMax",
+                  "value": "100"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"L'annonce n'est pas retournée\", function () { const ids = pm.response.json().map(a => String(a.id)); pm.expect(ids).to.not.include(String(pm.collectionVariables.get(\"annonceId\"))); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L21. Réserver les dates (appel du booking-service)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/reserver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "reserver"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"{{sejourArrivee}}\",\n  \"dateFin\": \"{{sejourDepart}}\",\n  \"reservationId\": 9001\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.test(\"Période RESERVEE\", function () { const j = pm.response.json(); pm.expect(j.statut).to.eql(\"RESERVEE\"); pm.expect(j.reservationId).to.eql(9001); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L22. Disponibilité après réservation",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/disponibilite?arrivee={{sejourArrivee}}&depart={{sejourDepart}}&voyageurs=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "disponibilite"
+              ],
+              "query": [
+                {
+                  "key": "arrivee",
+                  "value": "{{sejourArrivee}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{sejourDepart}}"
+                },
+                {
+                  "key": "voyageurs",
+                  "value": "4"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Dates occupées\", function () { const j = pm.response.json(); pm.expect(j.disponible).to.be.false; pm.expect(j.raison).to.include(\"déjà réservées\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L23. Double réservation refusée",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/reserver",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "reserver"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"{{sejourArrivee}}\",\n  \"dateFin\": \"{{sejourDepart}}\",\n  \"reservationId\": 9002\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 409\", function () { pm.response.to.have.status(409); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L24. Libérer les dates (annulation)",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/reservations/9001",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "reservations",
+                "9001"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L25. Disponibilité après libération",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/disponibilite?arrivee={{sejourArrivee}}&depart={{sejourDepart}}&voyageurs=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "disponibilite"
+              ],
+              "query": [
+                {
+                  "key": "arrivee",
+                  "value": "{{sejourArrivee}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{sejourDepart}}"
+                },
+                {
+                  "key": "voyageurs",
+                  "value": "4"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"De nouveau disponible\", function () { pm.expect(pm.response.json().disponible).to.be.true; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L26. Bloquer des dates",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/periodes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "periodes"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"dateDebut\": \"{{blocDebut}}\",\n  \"dateFin\": \"{{blocFin}}\",\n  \"statut\": \"BLOQUEE\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 201\", function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set(\"blocId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L27. Disponibilité avec dates bloquées",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/disponibilite?arrivee={{sejourArrivee}}&depart={{sejourDepart}}&voyageurs=4",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "disponibilite"
+              ],
+              "query": [
+                {
+                  "key": "arrivee",
+                  "value": "{{sejourArrivee}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{sejourDepart}}"
+                },
+                {
+                  "key": "voyageurs",
+                  "value": "4"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Indisponible\", function () { pm.expect(pm.response.json().disponible).to.be.false; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L28. Supprimer la période bloquée",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/periodes/{{blocId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "periodes",
+                "{{blocId}}"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 204\", function () { pm.response.to.have.status(204); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L29. Retirer l'annonce",
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces/{{annonceId}}/retirer",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces",
+                "{{annonceId}}",
+                "retirer"
+              ]
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{agentToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"Annonce retirée\", function () { pm.expect(pm.response.json().statut).to.eql(\"RETIREE\"); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "L30. Recherche après retrait",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/annonces?ville=agadir&voyageurs=4&arrivee={{sejourArrivee}}&depart={{sejourDepart}}&prixMax=2000",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "annonces"
+              ],
+              "query": [
+                {
+                  "key": "ville",
+                  "value": "agadir"
+                },
+                {
+                  "key": "voyageurs",
+                  "value": "4"
+                },
+                {
+                  "key": "arrivee",
+                  "value": "{{sejourArrivee}}"
+                },
+                {
+                  "key": "depart",
+                  "value": "{{sejourDepart}}"
+                },
+                {
+                  "key": "prixMax",
+                  "value": "2000"
+                }
+              ]
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Code HTTP 200\", function () { pm.response.to.have.status(200); });",
+                  "pm.test(\"L'annonce retirée n'apparaît plus\", function () { const ids = pm.response.json().map(a => String(a.id)); pm.expect(ids).to.not.include(String(pm.collectionVariables.get(\"annonceId\"))); });"
                 ]
               }
             }
