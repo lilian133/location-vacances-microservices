@@ -40,7 +40,7 @@ public class AuthInterceptor implements HandlerInterceptor {
         }
 
         String chemin = req.getRequestURI();
-        String roleRequis = roleRequis(chemin);
+        String roleRequis = roleRequis(chemin, req.getMethod());
         if (roleRequis == null) {
             return true;
         }
@@ -61,7 +61,11 @@ public class AuthInterceptor implements HandlerInterceptor {
         return true;
     }
 
-    private String roleRequis(String chemin) {
+    private String roleRequis(String chemin, String methode) {
+        // Créer, modifier ou supprimer une agence : réservé au siège (administrateur)
+        if (chemin.startsWith("/gestion/agences") && ("POST".equals(methode) || chemin.endsWith("/modifier"))) {
+            return "ADMIN";
+        }
         if (chemin.startsWith("/profil") || chemin.startsWith("/reservations") || chemin.startsWith("/sejours")) {
             return "AUTH";
         }

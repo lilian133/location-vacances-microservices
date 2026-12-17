@@ -78,4 +78,47 @@
       v.classList.add('active');
     });
   });
+  // 7. Mots de passe masqués avec un bouton « afficher / masquer »
+  document.querySelectorAll('input[type="password"]').forEach(function (champ) {
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'voir-mdp';
+    btn.setAttribute('aria-label', 'Afficher le mot de passe'); btn.title = 'Afficher / masquer';
+    btn.innerHTML = '<i class="bi bi-eye"></i>';
+    btn.addEventListener('click', function () {
+      var cache = champ.type === 'password';
+      champ.type = cache ? 'text' : 'password';
+      btn.innerHTML = '<i class="bi ' + (cache ? 'bi-eye-slash' : 'bi-eye') + '"></i>';
+      btn.setAttribute('aria-label', cache ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+    });
+    if (champ.parentElement.classList.contains('champ-icone')) {
+      champ.parentElement.appendChild(btn);
+    } else {
+      var groupe = document.createElement('div'); groupe.className = 'input-group';
+      champ.parentNode.insertBefore(groupe, champ); groupe.appendChild(champ); groupe.appendChild(btn);
+    }
+  });
+
+  // 8. Liste déroulante d'équipements : filtre de recherche et résumé des choix
+  document.querySelectorAll('[data-equip]').forEach(function (zone) {
+    var etiquette = zone.querySelector('[data-equip-label]');
+    var cases = zone.querySelectorAll('input[type="checkbox"]');
+    function resume() {
+      var noms = [];
+      cases.forEach(function (c) { if (c.checked) { noms.push(c.value); } });
+      etiquette.textContent = noms.length === 0 ? 'Tous les équipements'
+        : (noms.length <= 2 ? noms.join(', ') : noms.length + ' équipements choisis');
+    }
+    cases.forEach(function (c) { c.addEventListener('change', resume); });
+    var filtre = zone.querySelector('[data-equip-filtre]');
+    if (filtre) {
+      filtre.addEventListener('input', function () {
+        var t = filtre.value.toLowerCase();
+        zone.querySelectorAll('.form-check').forEach(function (d) {
+          d.style.display = d.textContent.toLowerCase().indexOf(t) >= 0 ? '' : 'none';
+        });
+      });
+      filtre.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); } e.stopPropagation(); });
+    }
+    resume();
+  });
 })();

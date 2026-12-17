@@ -24,18 +24,20 @@ public class SuiviController {
     private final ApiClient api;
     private final Libelles libelles;
     private final Listes listes;
+    private final Portee portee;
 
-    public SuiviController(ApiClient api, Libelles libelles, Listes listes) {
+    public SuiviController(ApiClient api, Libelles libelles, Listes listes, Portee portee) {
         this.api = api;
         this.libelles = libelles;
         this.listes = listes;
+        this.portee = portee;
     }
 
     @GetMapping("/reservations")
     public String reservations(@RequestParam(required = false) String q, @RequestParam(required = false) String statut,
                                @RequestParam(required = false) String du, @RequestParam(required = false) String au,
                                @RequestParam(defaultValue = "1") int page, Model model) {
-        List<Map<String, Object>> liste = listes.reservations(api.liste("/api/reservations"), q, statut, du, au, true);
+        List<Map<String, Object>> liste = listes.reservations(portee.reservations(), q, statut, du, au, true);
         Pages.Page p = Pages.paginer(liste, page, PAR_PAGE, "/gestion/reservations", ClientController.filtres(q, statut, du, au));
         model.addAttribute("p", p);
         model.addAttribute("f", ClientController.filtres(q, statut, du, au));
@@ -56,7 +58,7 @@ public class SuiviController {
     public String sejours(@RequestParam(required = false) String q, @RequestParam(required = false) String statut,
                           @RequestParam(required = false) String du, @RequestParam(required = false) String au,
                           @RequestParam(defaultValue = "1") int page, Model model) {
-        List<Map<String, Object>> liste = listes.sejours(api.liste("/api/sejours"), q, statut, du, au, true);
+        List<Map<String, Object>> liste = listes.sejours(portee.sejours(), q, statut, du, au, true);
         Pages.Page p = Pages.paginer(liste, page, PAR_PAGE, "/gestion/sejours", ClientController.filtres(q, statut, du, au));
         model.addAttribute("p", p);
         model.addAttribute("f", ClientController.filtres(q, statut, du, au));

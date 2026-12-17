@@ -6,15 +6,24 @@
 <a class="btn btn-ghost btn-sm mb-3" th:href="@{/gestion/proprietaires}"><i class="bi bi-arrow-left"></i> Tous les propriétaires</a>
 <div class="page-head">
   <div><h1><i class="bi bi-person-badge"></i> <span th:text="${proprietaire.prenom + ' ' + proprietaire.nom}">Nom</span></h1></div>
-  <div class="page-actions"><a class="btn btn-ocean" th:href="@{/gestion/proprietaires/{id}/modifier(id=${proprietaire.id})}"><i class="bi bi-pencil"></i> Modifier</a><form th:action="@{/gestion/proprietaires/{id}/supprimer(id=${proprietaire.id})}" method="post" data-confirm="Supprimer ce propriétaire ?" class="d-inline"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft" type="submit"><i class="bi bi-trash3"></i> Supprimer</button></form></div>
+  <div class="page-actions"><th:block th:if="${modifiable}"><a class="btn btn-ocean" th:href="@{/gestion/proprietaires/{id}/modifier(id=${proprietaire.id})}"><i class="bi bi-pencil"></i> Modifier</a><form th:action="@{/gestion/proprietaires/{id}/supprimer(id=${proprietaire.id})}" method="post" data-confirm="Supprimer ce propriétaire ?" class="d-inline"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft" type="submit"><i class="bi bi-trash3"></i> Supprimer</button></form></th:block></div>
 </div>
+<div class="alert alert-info" th:if="${!modifiable}"><i class="bi bi-info-circle"></i> Ce propriétaire a aussi des logements dans d'autres agences : seul l'administrateur peut modifier sa fiche.</div>
+<div class="alert alert-warning" id="compte" th:if="${compte == null and modifiable}"><i class="bi bi-key"></i> <strong th:text="${proprietaire.utilisateurId == null} ? 'Pas encore de compte de connexion.' : 'Le compte rattaché à cette fiche n'existe plus.'">Pas encore de compte.</strong> Créez-en un (avec l'e-mail de la fiche) pour qu'il consulte son espace propriétaire.
+  <form th:action="@{/gestion/proprietaires/{id}/compte(id=${proprietaire.id})}" method="post" autocomplete="off" class="d-flex gap-2 flex-wrap align-items-end mt-2"><input th:replace="~{fragments :: csrf}">
+    <div><label class="form-label" for="mdpCompte">Mot de passe provisoire (8 car. min.)</label><input class="form-control form-control-sm" id="mdpCompte" name="motDePasse" type="password" minlength="8" required autocomplete="new-password"></div>
+    <button class="btn btn-sun btn-sm" type="submit"><i class="bi bi-person-plus"></i> Créer le compte</button></form></div>
 <div class="carte mb-4"><div class="carte-corps"><dl class="infos">
  <div class="info"><dt><i class="bi bi-hash"></i> Numéro</dt><dd th:text="${proprietaire.id}">1</dd></div>
  <div class="info"><dt><i class="bi bi-envelope"></i> E-mail</dt><dd th:text="${proprietaire.email}">—</dd></div>
  <div class="info"><dt><i class="bi bi-telephone"></i> Téléphone</dt><dd th:text="${proprietaire.telephone != null ? proprietaire.telephone : '—'}">—</dd></div>
  <div class="info"><dt><i class="bi bi-geo-alt"></i> Adresse</dt><dd th:text="${proprietaire.adresse != null ? proprietaire.adresse : '—'}">—</dd></div>
- <div class="info"><dt><i class="bi bi-person-check"></i> Compte utilisateur</dt><dd th:text="${proprietaire.utilisateurId != null ? 'n° ' + proprietaire.utilisateurId : 'Aucun'}">—</dd></div></dl></div></div>
-<h2 class="fs-4"><i class="bi bi-houses text-danger"></i> Ses logements (<span th:text="${logements.size()}">0</span>)</h2>
+ <div class="info"><dt><i class="bi bi-person-check"></i> Compte de connexion</dt><dd>
+   <span th:if="${compte != null}"><span th:text="${compte.email}">email</span> <span class="badge-soft b-success">Actif</span></span>
+   <span th:if="${compte == null and proprietaire.utilisateurId != null}" class="badge-soft b-danger">Compte introuvable</span>
+   <span th:if="${proprietaire.utilisateurId == null}" class="badge-soft b-secondary">Aucun compte</span></dd></div></dl></div></div>
+<h2 class="fs-4"><i class="bi bi-houses text-danger"></i> Ses logements<span th:if="${user.agent}"> dans votre agence</span> (<span th:text="${logements.size()}">0</span>)</h2>
+<p class="petit" th:if="${autresLogements > 0}" th:text="${'+ ' + autresLogements + ' logement(s) géré(s) par d'autres agences'}"></p>
 <div class="table-carte" th:if="${!logements.isEmpty()}"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Logement</th><th>Ville</th><th>Prix</th><th>État</th><th></th></tr></thead><tbody>
 <tr th:each="l : ${logements}"><td><strong th:text="${l.nom}">Nom</strong></td><td th:text="${l.ville}">Ville</td><td th:text="${@fmt.prix(l.prixParNuit)}">0</td>
 <td><span class="badge-soft" th:classappend="${l.actif} ? 'b-success' : 'b-secondary'" th:text="${l.actif} ? 'Actif' : 'Inactif'">Actif</span></td><td class="text-end"><a class="btn btn-soft btn-sm" th:href="@{/gestion/logements/{id}(id=${l.id})}"><i class="bi bi-eye"></i> Détails</a></td></tr></tbody></table></div></div>
