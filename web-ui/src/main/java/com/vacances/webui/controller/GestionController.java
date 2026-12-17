@@ -153,9 +153,43 @@ public class GestionController {
     public String proprietaires(@RequestParam(required = false) String q, @RequestParam(defaultValue = "1") int page, Model model) {
         List<Map<String, Object>> liste = api.liste("/api/proprietaires").stream()
                 .filter(p -> Texte.contient(q, p.get("nom"), p.get("prenom"), p.get("email"), p.get("telephone"))).toList();
-        model.addAttribute("p", Pages.paginer(liste, page, PAR_PAGE, "/gestion/proprietaires", filtre("q", q)));
+        Pages.Page pg = Pages.paginer(liste, page, PAR_PAGE, "/gestion/proprietaires", filtre("q", q));
+        model.addAttribute("p", pg);
         model.addAttribute("f", filtre("q", q));
+        model.addAttribute("comptesValides", comptesValides(pg.getElements()));
+        model.addAttribute("comptesLibres", comptesLibres(null));
         return "gestion/proprietaires";
+    }
+
+    /** Identifiants (texte) des comptes rattachés qui existent réellement ; un lien vers un compte absent est signalé. */
+    private java.util.Set<String> comptesValides(List<Map<String, Object>> proprietaires) {
+        java.util.Set<String> valides = new java.util.HashSet<>();
+        for (Map<String, Object> pr : proprietaires) {
+            Object uid = pr.get("utilisateurId");
+            if (uid != null && libelles.utilisateur(uid) != null) {
+                valides.add(String.valueOf(uid));
+            }
+        }
+        return valides;
+    }
+
+    /**
+     * Comptes au rôle PROPRIETAIRE encore sans fiche (liste réservée à l'administrateur, seul à pouvoir lire les comptes).
+     * Le compte déjà rattaché à la fiche modifiée reste proposé.
+     */
+    private List<Map<String, Object>> comptesLibres(Object ficheCourante) {
+        if (portee.limitee()) {
+            return List.of();
+        }
+        java.util.Set<String> pris = new java.util.HashSet<>();
+        for (Map<String, Object> pr : api.liste("/api/proprietaires")) {
+            if (pr.get("utilisateurId") != null && !String.valueOf(pr.get("id")).equals(String.valueOf(ficheCourante))) {
+                pris.add(String.valueOf(pr.get("utilisateurId")));
+            }
+        }
+        return api.liste("/api/users").stream()
+                .filter(c -> "PROPRIETAIRE".equals(c.get("role")) && !pris.contains(String.valueOf(c.get("id"))))
+                .toList();
     }
 
     /**
@@ -178,7 +212,7 @@ public class GestionController {
             return "redirect:/gestion/proprietaires/" + existant.get("id");
         }
         SessionUser u = (SessionUser) session.getAttribute("user");
-        Object compte = "ADMIN".equals(u.role()) ? utilisateurId : null; // le rattachement manuel est réservé à l'administrateur
+        Object compte = "ADMIN".equals(u.role()) ? utilisateurId : null; // admin : compte choisi dans la liste
         if (creerCompte) {
             if (motDePasse == null || motDePasse.length() < 8) {
                 flash.addFlashAttribute("erreur", "Le mot de passe provisoire doit contenir au moins 8 caractères.");
@@ -200,7 +234,7 @@ public class GestionController {
     @PostMapping("/proprietaires/{id}/compte")
     public String creerCompteProprietaire(@PathVariable Long id, @RequestParam String motDePasse, RedirectAttributes flash) {
         Map<String, Object> p = api.objet("/api/proprietaires/" + id);
-        if (p.get("utilisateurId") != null) {
+        if (p.get("utilisateurId") != null && libelles.utilisateur(p.get("utilisateurId")) != null) {
             flash.addFlashAttribute("erreur", "Ce propriétaire a déjà un compte.");
             return "redirect:/gestion/proprietaires/" + id;
         }
@@ -217,18 +251,22 @@ public class GestionController {
     }
 
     @GetMapping("/proprietaires/{id}")
+    @SuppressWarnings("unchecked")
     public String detailProprietaire(@PathVariable Long id, Model model) {
         model.addAttribute("proprietaire", api.objet("/api/proprietaires/" + id));
         List<Map<String, Object>> tous = api.liste("/api/logements", "proprietaireId", id);
         model.addAttribute("logements", portee.reduire(tous, "id"));
         model.addAttribute("autresLogements", tous.size() - portee.reduire(tous, "id").size());
         model.addAttribute("modifiable", portee.proprietaireModifiable(id));
+        Map<String, Object> fiche = (Map<String, Object>) model.getAttribute("proprietaire");
+        model.addAttribute("compte", fiche.get("utilisateurId") == null ? null : libelles.utilisateur(fiche.get("utilisateurId")));
         return "gestion/proprietaire-detail";
     }
 
     @GetMapping("/proprietaires/{id}/modifier")
     public String formProprietaire(@PathVariable Long id, Model model) {
         model.addAttribute("proprietaire", api.objet("/api/proprietaires/" + id));
+        model.addAttribute("comptesLibres", comptesLibres(id));
         return "gestion/proprietaire-form";
     }
 

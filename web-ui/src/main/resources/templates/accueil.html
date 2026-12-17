@@ -19,23 +19,30 @@
     <div class="col-6 col-md-2"><label class="form-label" for="voyageurs"><i class="bi bi-people"></i> Voyageurs</label><input class="form-control" type="number" min="1" max="30" id="voyageurs" name="voyageurs" th:value="${f.voyageurs}" placeholder="2"></div>
     <div class="col-6 col-md-3"><label class="form-label" for="prixMax"><i class="bi bi-cash-coin"></i> Prix max / nuit</label><input class="form-control" type="number" min="0" id="prixMax" name="prixMax" th:value="${f.prixMax}" placeholder="1000"></div>
   </div>
-  <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
-    <button class="btn btn-sm btn-ghost" type="button" data-bs-toggle="collapse" data-bs-target="#plus"><i class="bi bi-sliders"></i> Équipements</button>
-    <select name="tri" class="form-select form-select-sm w-auto" aria-label="Trier">
-      <option value="" th:selected="${#strings.isEmpty(f.tri)}">Tri : pertinence</option>
-      <option value="prix_asc" th:selected="${f.tri == 'prix_asc'}">Prix croissant</option>
-      <option value="prix_desc" th:selected="${f.tri == 'prix_desc'}">Prix décroissant</option>
-    </select>
-    <div class="ms-auto d-flex gap-2"><a class="btn btn-ghost" th:href="@{/}"><i class="bi bi-x-circle"></i> Effacer</a><button class="btn btn-sun" type="submit"><i class="bi bi-search"></i> Rechercher</button></div>
-  </div>
-  <div class="collapse mt-3" id="plus" th:classappend="${!equipementsChoisis.isEmpty()} ? 'show'">
-    <div class="d-flex flex-wrap gap-3">
-      <div class="form-check" th:each="e : ${equipementsDispo}">
-        <input class="form-check-input" type="checkbox" name="equipements" th:id="${'eq' + e.id}" th:value="${e.nom}" th:checked="${equipementsChoisis.contains(e.nom)}">
-        <label class="form-check-label" th:for="${'eq' + e.id}" th:text="${e.nom}">Wifi</label>
+  <div class="row g-3 mt-0 align-items-end">
+    <div class="col-12 col-md-4">
+      <label class="form-label"><i class="bi bi-sliders"></i> Équipements</label>
+      <div class="dropdown" data-equip>
+        <button class="btn btn-ghost dropdown-toggle w-100 text-start" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false"><span data-equip-label>Tous les équipements</span></button>
+        <div class="dropdown-menu menu-equip p-2">
+          <input class="form-control form-control-sm mb-2" type="search" data-equip-filtre placeholder="Rechercher un équipement…" aria-label="Rechercher un équipement" autocomplete="off">
+          <div class="form-check" th:each="e : ${equipementsDispo}">
+            <input class="form-check-input" type="checkbox" name="equipements" th:id="${'eq' + e.id}" th:value="${e.nom}" th:checked="${equipementsChoisis.contains(e.nom)}">
+            <label class="form-check-label" th:for="${'eq' + e.id}" th:text="${e.nom}">Wifi</label>
+          </div>
+          <span class="text-muted small" th:if="${equipementsDispo.isEmpty()}">Aucun équipement enregistré.</span>
+        </div>
       </div>
-      <span class="text-muted small" th:if="${equipementsDispo.isEmpty()}">Aucun équipement enregistré.</span>
     </div>
+    <div class="col-6 col-md-3">
+      <label class="form-label" for="tri"><i class="bi bi-arrow-down-up"></i> Trier</label>
+      <select id="tri" name="tri" class="form-select">
+        <option value="" th:selected="${#strings.isEmpty(f.tri)}">Pertinence</option>
+        <option value="prix_asc" th:selected="${f.tri == 'prix_asc'}">Prix croissant</option>
+        <option value="prix_desc" th:selected="${f.tri == 'prix_desc'}">Prix décroissant</option>
+      </select>
+    </div>
+    <div class="col-12 col-md-5 d-flex gap-2 justify-content-md-end"><a class="btn btn-ghost" th:href="@{/}"><i class="bi bi-x-circle"></i> Effacer</a><button class="btn btn-sun" type="submit"><i class="bi bi-search"></i> Rechercher</button></div>
   </div>
 </form>
 

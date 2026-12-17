@@ -202,6 +202,15 @@ dl.infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 
 @keyframes balance { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
+/* ----- Mot de passe affichable, liste d'équipements ----- */
+.voir-mdp { border: 0; background: transparent; color: var(--ocean); padding: 0 6px; font-size: 1.1rem; }
+.voir-mdp:hover { color: var(--ocean-fonce); }
+.input-group > .voir-mdp { border: 1px solid var(--bord); border-left: 0; border-radius: 0 12px 12px 0; background: #fff; padding: 0 14px; }
+.input-group > .form-control { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.menu-equip { min-width: 280px; max-height: 320px; overflow-y: auto; border-radius: 14px; border: 1px solid var(--bord); box-shadow: var(--ombre-forte); }
+.menu-equip .form-check { padding: 4px 4px 4px 2rem; border-radius: 8px; } .menu-equip .form-check:hover { background: var(--ocean-clair); }
+.dropdown-toggle.btn-ghost { background: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
 /* ----- Mobile ----- */
 @media (max-width: 991px) {
   .sidebar { transform: translateX(-100%); } .menu-ouvert .sidebar { transform: none; box-shadow: 0 0 40px rgba(0, 0, 0, .4); }
@@ -212,4 +221,3 @@ dl.infos { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 
   .auth { grid-template-columns: 1fr; } .auth-visuel { min-height: 240px; padding: 24px; } .auth-visuel h2 { font-size: 1.6rem; }
   .reserver { position: static; } .galerie-grande { height: 260px; }
 }
-.plein-ecran .contenu > .alerte { display: none; }
