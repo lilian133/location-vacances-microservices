@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Gestion de l'annonce · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<a class="btn btn-ghost btn-sm mb-3" th:href="@{/gestion/annonces}"><i class="bi bi-arrow-left"></i> Toutes les annonces</a>
+<div class="page-head">
+  <div><h1><i class="bi bi-megaphone"></i> <span th:text="${annonce.titre}">Titre</span></h1>
+    <p class="sous"><span class="badge-soft" th:classappend="${annonce.statut == 'PUBLIEE' ? 'b-success' : (annonce.statut == 'RETIREE' ? 'b-secondary' : 'b-warning')}" th:text="${@fmt.statut(annonce.statut)}">Statut</span> · annonce n° <span th:text="${annonce.id}">1</span></p></div>
+  <div class="page-actions">
+    <form th:if="${annonce.statut != 'PUBLIEE'}" th:action="@{/gestion/annonces/{id}/publier(id=${annonce.id})}" method="post"><input th:replace="~{fragments :: csrf}"><button class="btn btn-sun" type="submit"><i class="bi bi-rocket-takeoff"></i> Publier</button></form>
+    <form th:if="${annonce.statut == 'PUBLIEE'}" th:action="@{/gestion/annonces/{id}/retirer(id=${annonce.id})}" method="post" data-confirm="Retirer l'annonce du site ?"><input th:replace="~{fragments :: csrf}"><button class="btn btn-ghost" type="submit"><i class="bi bi-eye-slash"></i> Retirer</button></form>
+    <form th:action="@{/gestion/annonces/{id}/synchroniser(id=${annonce.id})}" method="post"><input th:replace="~{fragments :: csrf}"><button class="btn btn-soft" type="submit" title="Recopie prix, capacité et équipements du logement"><i class="bi bi-arrow-repeat"></i> Synchroniser</button></form>
+    <a class="btn btn-soft" th:href="@{/annonces/{id}(id=${annonce.id})}"><i class="bi bi-eye"></i> Voir la page publique</a>
+  </div>
+</div>
+
+<div class="alert alert-warning d-flex gap-2 align-items-start" th:if="${sansPeriodeOuverte}">
+  <i class="bi bi-calendar-x fs-4"></i>
+  <div><strong>Aucune période n'est ouverte à la location.</strong> Tant qu'aucune période « Disponible » ne couvre tout le séjour demandé, les clients voient « Dates non ouvertes à la location ».
+    <form th:action="@{/gestion/annonces/{id}/ouvrir-periode(id=${annonce.id})}" method="post" class="d-flex gap-2 flex-wrap align-items-end mt-2"><input th:replace="~{fragments :: csrf}">
+      <div><label class="form-label" for="jours0">Ouvrir à partir d'aujourd'hui pour</label><select class="form-select form-select-sm" id="jours0" name="jours"><option value="90">3 mois</option><option value="180">6 mois</option><option value="365" selected>1 an</option></select></div>
+      <button class="btn btn-sun btn-sm" type="submit"><i class="bi bi-unlock"></i> Ouvrir à la location</button></form></div>
+</div>
+
+<div class="grille-detail">
+  <div class="carte"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-pencil-square"></i> Texte de l'annonce</div>
+    <form th:action="@{/gestion/annonces/{id}/modifier(id=${annonce.id})}" method="post"><input th:replace="~{fragments :: csrf}">
+      <div class="mb-3"><label class="form-label" for="titre">Titre</label><input class="form-control" id="titre" name="titre" th:value="${annonce.titre}" required maxlength="150"></div>
+      <div class="mb-3"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="4" maxlength="2000" th:text="${annonce.description}"></textarea></div>
+      <button class="btn btn-ocean" type="submit"><i class="bi bi-check2-circle"></i> Enregistrer</button></form>
+    <hr><dl class="infos"><div class="info"><dt><i class="bi bi-house"></i> Logement</dt><dd><a th:if="${logement != null}" th:href="@{/gestion/logements/{id}(id=${logement.id})}" th:text="${logement.nom}">Logement</a></dd></div>
+      <div class="info"><dt><i class="bi bi-cash-coin"></i> Prix de base</dt><dd th:text="${@fmt.prix(annonce.prixParNuit)}">0</dd></div>
+      <div class="info"><dt><i class="bi bi-people"></i> Capacité</dt><dd th:text="${annonce.capacite}">4</dd></div></dl>
+  </div></div>
+
+  <div class="carte"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-calendar3"></i> Périodes de disponibilité</div>
+    <div class="table-responsive" th:if="${!periodes.isEmpty()}"><table class="table align-middle"><thead><tr><th>Du</th><th>Au</th><th>Statut</th><th></th></tr></thead><tbody>
+      <tr th:each="pe : ${periodes}"><td th:text="${@fmt.date(pe.dateDebut)}">d</td><td th:text="${@fmt.date(pe.dateFin)}">d</td>
+        <td><span class="badge-soft" th:classappend="${pe.statut == 'DISPONIBLE' ? 'b-success' : (pe.statut == 'RESERVEE' ? 'b-info' : 'b-secondary')}" th:text="${@fmt.statut(pe.statut)}">s</span></td>
+        <td class="text-end"><form th:if="${pe.statut != 'RESERVEE'}" th:action="@{/gestion/annonces/{id}/periodes/{pid}/supprimer(id=${annonce.id}, pid=${pe.id})}" method="post" data-confirm="Supprimer cette période ?"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft btn-sm" type="submit" aria-label="Supprimer"><i class="bi bi-trash3"></i></button></form></td></tr></tbody></table></div>
+    <p class="text-muted" th:if="${periodes.isEmpty()}">Aucune période enregistrée.</p>
+    <form th:action="@{/gestion/annonces/{id}/periodes(id=${annonce.id})}" method="post" class="row g-2 align-items-end"><input th:replace="~{fragments :: csrf}">
+      <div class="col-sm-4"><label class="form-label" for="pd">Début</label><input class="form-control" type="date" id="pd" name="dateDebut" th:min="${aujourdhui}" data-arrivee="p" required></div>
+      <div class="col-sm-4"><label class="form-label" for="pf">Fin</label><input class="form-control" type="date" id="pf" name="dateFin" data-depart="p" required></div>
+      <div class="col-sm-4"><label class="form-label" for="ps">Statut</label><select class="form-select" id="ps" name="statut"><option value="DISPONIBLE">Disponible</option><option value="BLOQUEE">Bloquée</option></select></div>
+      <div class="col-12"><button class="btn btn-ocean btn-sm" type="submit"><i class="bi bi-plus-lg"></i> Ajouter la période</button></div></form>
+    <form th:if="${!sansPeriodeOuverte}" th:action="@{/gestion/annonces/{id}/ouvrir-periode(id=${annonce.id})}" method="post" class="d-flex gap-2 flex-wrap align-items-end mt-3"><input th:replace="~{fragments :: csrf}">
+      <div><label class="form-label" for="jours1">Ouverture rapide dès aujourd'hui</label><select class="form-select form-select-sm" id="jours1" name="jours"><option value="90">3 mois</option><option value="180">6 mois</option><option value="365" selected>1 an</option></select></div>
+      <button class="btn btn-soft btn-sm" type="submit"><i class="bi bi-unlock"></i> Ouvrir</button></form>
+  </div></div>
+
+  <div class="carte"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-tags"></i> Tarifs saisonniers</div>
+    <div class="table-responsive" th:if="${!tarifs.isEmpty()}"><table class="table align-middle"><thead><tr><th>Du</th><th>Au</th><th>Prix / nuit</th><th></th></tr></thead><tbody>
+      <tr th:each="t : ${tarifs}"><td th:text="${@fmt.date(t.dateDebut)}">d</td><td th:text="${@fmt.date(t.dateFin)}">d</td><td class="fw-semibold" th:text="${@fmt.prix(t.prixParNuit)}">0</td>
+        <td class="text-end"><form th:action="@{/gestion/annonces/{id}/tarifs/{tid}/supprimer(id=${annonce.id}, tid=${t.id})}" method="post" data-confirm="Supprimer ce tarif ?"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft btn-sm" type="submit" aria-label="Supprimer"><i class="bi bi-trash3"></i></button></form></td></tr></tbody></table></div>
+    <p class="text-muted" th:if="${tarifs.isEmpty()}">Aucun tarif saisonnier : le prix de base s'applique.</p>
+    <form th:action="@{/gestion/annonces/{id}/tarifs(id=${annonce.id})}" method="post" class="row g-2 align-items-end"><input th:replace="~{fragments :: csrf}">
+      <div class="col-sm-4"><label class="form-label" for="td">Début</label><input class="form-control" type="date" id="td" name="dateDebut" data-arrivee="t" required></div>
+      <div class="col-sm-4"><label class="form-label" for="tf">Fin</label><input class="form-control" type="date" id="tf" name="dateFin" data-depart="t" required></div>
+      <div class="col-sm-4"><label class="form-label" for="tp">Prix / nuit (€)</label><input class="form-control" type="number" min="1" step="0.01" id="tp" name="prixParNuit" required></div>
+      <div class="col-12"><button class="btn btn-ocean btn-sm" type="submit"><i class="bi bi-plus-lg"></i> Ajouter le tarif</button></div></form>
+  </div></div>
+</div>
+</main>
+</body>
+</html>

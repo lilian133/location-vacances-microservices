@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Fiche utilisateur · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<a class="btn btn-ghost btn-sm mb-3" th:href="@{/admin/utilisateurs}"><i class="bi bi-arrow-left"></i> Tous les utilisateurs</a>
+<div class="page-head">
+  <div class="d-flex align-items-center gap-3"><span class="avatar" style="width:64px;height:64px;font-size:1.3rem" th:text="${@fmt.initiales(u.prenom, u.nom)}">AB</span>
+    <div><h1 class="m-0" th:text="${u.prenom + ' ' + u.nom}">Nom</h1><p class="sous m-0"><span class="badge-soft b-info" th:text="${@fmt.roleLibelle(u.role)}">Rôle</span> <span class="badge-soft" th:classappend="${u.actif} ? 'b-success' : 'b-danger'" th:text="${u.actif} ? 'Actif' : 'Désactivé'">Actif</span></p></div></div>
+  <div class="page-actions"><a class="btn btn-ocean" th:href="@{/admin/utilisateurs/{id}/modifier(id=${u.id})}"><i class="bi bi-pencil"></i> Modifier</a>
+    <form th:action="@{/admin/utilisateurs/{id}/statut(id=${u.id})}" method="post" th:attr="data-confirm=${u.actif ? 'Désactiver ce compte ?' : 'Réactiver ce compte ?'}"><input th:replace="~{fragments :: csrf}"><input type="hidden" name="actif" th:value="${!u.actif}"><button class="btn btn-ghost" type="submit"><i class="bi bi-power"></i> <span th:text="${u.actif} ? 'Désactiver' : 'Réactiver'">Désactiver</span></button></form></div>
+</div>
+<div class="grille-detail">
+  <div class="carte"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-person-vcard"></i> Informations</div><dl class="infos">
+    <div class="info"><dt><i class="bi bi-hash"></i> Numéro</dt><dd th:text="${u.id}">1</dd></div>
+    <div class="info"><dt><i class="bi bi-envelope"></i> E-mail</dt><dd th:text="${u.email}">email</dd></div>
+    <div class="info"><dt><i class="bi bi-telephone"></i> Téléphone</dt><dd th:text="${u.telephone != null ? u.telephone : '—'}">—</dd></div>
+    <div class="info"><dt><i class="bi bi-shield-check"></i> Rôle</dt><dd th:text="${@fmt.roleLibelle(u.role)}">Rôle</dd></div>
+    <div class="info" th:if="${agence != null}"><dt><i class="bi bi-buildings"></i> Agence</dt><dd><a th:href="@{/gestion/agences/{id}(id=${agence.id})}" th:text="${agence.nom}">Agence</a></dd></div>
+    <div class="info" th:if="${proprietaire != null}"><dt><i class="bi bi-person-badge"></i> Fiche propriétaire</dt><dd><a th:href="@{/gestion/proprietaires/{id}(id=${proprietaire.id})}" th:text="${proprietaire.prenom + ' ' + proprietaire.nom}">Nom</a></dd></div>
+  </dl></div></div>
+  <div class="carte" th:if="${u.role == 'CLIENT'}"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-calendar2-check"></i> Réservations du client (<span th:text="${reservations.size()}">0</span>)</div>
+    <div class="table-responsive" th:if="${!reservations.isEmpty()}"><table class="table align-middle"><thead><tr><th>Réf.</th><th>Annonce</th><th>Séjour</th><th>Statut</th><th></th></tr></thead><tbody>
+      <tr th:each="r : ${reservations}"><td th:text="${'#' + r.id}">#1</td><td th:text="${titres.get(r.annonceId.toString())}">Annonce</td><td th:text="${@fmt.date(r.dateArrivee) + ' → ' + @fmt.date(r.dateDepart)}">dates</td>
+        <td><span class="badge-soft" th:classappend="${'b-' + @fmt.badge(r.statut)}" th:text="${@fmt.statut(r.statut)}">s</span></td><td class="text-end"><a class="btn btn-soft btn-sm" th:href="@{/reservations/{id}(id=${r.id})}"><i class="bi bi-eye"></i> Détails</a></td></tr></tbody></table></div>
+    <p class="text-muted m-0" th:if="${reservations.isEmpty()}">Ce client n'a pas encore réservé.</p></div></div>
+</div>
+</main>
+</body>
+</html>

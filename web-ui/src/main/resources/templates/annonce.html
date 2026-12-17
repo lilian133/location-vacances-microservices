@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Détail de l'annonce · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<nav aria-label="Fil d'Ariane" class="mb-3"><a class="btn btn-ghost btn-sm" th:href="@{/}"><i class="bi bi-arrow-left"></i> Toutes les annonces</a></nav>
+<div class="grille-detail" style="grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);">
+  <div>
+    <div th:if="${logement != null and logement.photos != null and !logement.photos.isEmpty()}" class="galerie" data-galerie>
+      <img class="galerie-grande" data-galerie-grande th:src="${logement.photos[0].url}" alt="Photo du logement">
+      <div class="vignettes" th:if="${logement.photos.size() > 1}"><img th:each="ph, st : ${logement.photos}" th:src="${ph.url}" th:attr="data-vignette=${ph.url}" th:classappend="${st.first} ? 'active'" alt="Miniature"></div>
+    </div>
+    <div class="galerie-vide photo-vide" th:unless="${logement != null and logement.photos != null and !logement.photos.isEmpty()}"><i class="bi bi-umbrella-fill"></i></div>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mt-4">
+      <div><h1 class="m-0 fs-2" th:text="${annonce.titre}">Titre</h1>
+        <div class="meta mt-2"><span><i class="bi bi-geo-alt-fill"></i><span th:text="${annonce.ville}">Ville</span></span><span><i class="bi bi-people-fill"></i><span th:text="${annonce.capacite + ' voyageurs max'}">4</span></span>
+          <span th:if="${logement != null}"><i class="bi bi-door-closed-fill"></i><span th:text="${logement.nombreChambres + ' chambre(s)'}">2</span></span></div></div>
+      <div class="text-end"><span class="stars" th:if="${resume != null and resume.nombreAvis > 0}" th:text="${@fmt.etoiles(resume.noteMoyenne)}">★★★★☆</span>
+        <div class="petit" th:if="${resume != null and resume.nombreAvis > 0}" th:text="${#numbers.formatDecimal(resume.noteMoyenne, 1, 1) + ' / 5 · ' + resume.nombreAvis + ' avis'}">4,5 / 5</div>
+        <div class="petit" th:if="${resume == null or resume.nombreAvis == 0}">Pas encore d'avis</div></div>
+    </div>
+    <p class="mt-3" th:text="${annonce.description}">Description</p>
+    <div class="pastilles mb-3"><span th:each="e : ${annonce.equipements}"><i class="bi bi-check2"></i> <span th:text="${e}">Wifi</span></span></div>
+    <a class="btn btn-soft btn-sm" th:if="${logement != null}" th:href="@{/logements/{id}(id=${logement.id})}"><i class="bi bi-info-circle"></i> Toutes les informations du logement</a>
+
+    <h2 class="fs-4 mt-5"><i class="bi bi-chat-heart text-danger"></i> Avis des voyageurs</h2>
+    <div class="avis-carte" th:each="v : ${avis}">
+      <span class="stars" th:text="${@fmt.etoiles(v.note)}">★★★★★</span> <span class="petit d-inline ms-2" th:text="${@fmt.date(v.dateAvis)}">date</span>
+      <p class="m-0 mt-1" th:text="${v.commentaire}">Commentaire</p>
+    </div>
+    <p class="text-muted" th:if="${avis.isEmpty()}">Soyez le premier à partager votre expérience après un séjour.</p>
+  </div>
+
+  <aside class="reserver">
+    <div class="carte"><div class="carte-corps">
+      <div class="prix-grand"><span th:text="${@fmt.prix(annonce.prixParNuit)}">80 €</span> <small>/ nuit</small></div>
+      <hr>
+      <form th:action="@{/annonces/{id}(id=${annonce.id})}" method="get">
+        <div class="row g-2">
+          <div class="col-6"><label class="form-label" for="a1">Arrivée</label><input class="form-control" id="a1" type="date" name="arrivee" th:value="${arrivee}" data-futur data-arrivee="r" required></div>
+          <div class="col-6"><label class="form-label" for="d1">Départ</label><input class="form-control" id="d1" type="date" name="depart" th:value="${depart}" data-futur data-depart="r" required></div>
+          <div class="col-12"><label class="form-label" for="v1">Voyageurs</label><input class="form-control" id="v1" type="number" min="1" th:max="${annonce.capacite}" name="voyageurs" th:value="${voyageurs}" required></div>
+        </div>
+        <button class="btn btn-ocean w-100 mt-3" type="submit"><i class="bi bi-calendar2-check"></i> Vérifier la disponibilité</button>
+      </form>
+
+      <div class="alert alert-danger mt-3 mb-0" th:if="${erreurDispo}"><i class="bi bi-exclamation-triangle"></i> <span th:text="${erreurDispo}">Erreur</span></div>
+
+      <div th:if="${dispo != null}" class="mt-3">
+        <div class="alert alert-success" th:if="${dispo.disponible}"><i class="bi bi-check-circle-fill"></i> <strong>Disponible !</strong><br>
+          <span th:text="${dispo.nbNuits + ' nuit(s) · total ' + @fmt.prix(dispo.prixTotal)}">3 nuits · 240 €</span></div>
+        <div class="alert alert-warning" th:unless="${dispo.disponible}"><i class="bi bi-calendar-x"></i> <strong>Indisponible.</strong> <span th:text="${dispo.raison}">Raison</span></div>
+
+        <form th:if="${dispo.disponible and user != null and user.role == 'CLIENT'}" th:action="@{/client/reserver}" method="post" autocomplete="off">
+          <input th:replace="~{fragments :: csrf}">
+          <input type="hidden" name="annonceId" th:value="${annonce.id}"><input type="hidden" name="arrivee" th:value="${arrivee}"><input type="hidden" name="depart" th:value="${depart}"><input type="hidden" name="voyageurs" th:value="${voyageurs}">
+          <label class="form-label" for="meth">Moyen de paiement</label>
+          <select class="form-select mb-2" id="meth" name="methode"><option value="CARTE">Carte bancaire</option><option value="VIREMENT">Virement</option><option value="ESPECES">Espèces à l'agence</option></select>
+          <label class="form-label" for="carte">Numéro de carte (si carte)</label>
+          <input class="form-control mb-1" id="carte" name="numeroCarte" inputmode="numeric" maxlength="23" placeholder="4242 4242 4242 4242" autocomplete="off">
+          <div class="petit mb-2">Simulation : le numéro n'est jamais enregistré. Une carte finissant par 0002 est refusée.</div>
+          <button class="btn btn-sun w-100" type="submit"><i class="bi bi-bag-check"></i> Réserver et payer</button>
+        </form>
+        <a th:if="${dispo.disponible and user == null}" class="btn btn-sun w-100" th:href="@{/connexion}"><i class="bi bi-box-arrow-in-right"></i> Connectez-vous pour réserver</a>
+        <div class="petit" th:if="${dispo.disponible and user != null and user.role != 'CLIENT'}">Seuls les comptes clients peuvent réserver.</div>
+      </div>
+
+      <div class="mt-4">
+        <div class="fw-semibold mb-1"><i class="bi bi-calendar3 text-danger"></i> Périodes ouvertes à la location</div>
+        <ul class="list-unstyled periodes-ouvertes m-0" th:if="${!periodesOuvertes.isEmpty()}">
+          <li th:each="pe : ${periodesOuvertes}"><i class="bi bi-check-circle-fill"></i> <span th:text="${'Du ' + @fmt.date(pe.dateDebut) + ' au ' + @fmt.date(pe.dateFin)}">Du … au …</span></li>
+        </ul>
+        <p class="petit m-0" th:if="${periodesOuvertes.isEmpty()}">Aucune période n'est ouverte pour le moment : l'agence doit en ajouter une.</p>
+        <p class="petit mt-2 mb-0" th:if="${!periodesOuvertes.isEmpty()}">Le séjour entier doit tenir dans une même période.</p>
+      </div>
+    </div></div>
+  </aside>
+</div>
+</main>
+</body>
+</html>

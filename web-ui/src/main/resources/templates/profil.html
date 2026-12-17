@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Mon profil · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="page-head">
+  <div><h1><i class="bi bi-person-circle"></i> Mon profil</h1><p class="sous">Modifiez vos informations et votre mot de passe.</p></div>
+  <div class="page-actions"></div>
+</div>
+<div class="grille-detail">
+  <div class="carte"><div class="carte-corps">
+    <div class="d-flex align-items-center gap-3 mb-3"><span class="avatar avatar-lg" style="width:64px;height:64px;font-size:1.3rem" th:text="${@fmt.initiales(profil.prenom, profil.nom)}">AB</span>
+      <div><div class="fw-semibold fs-5" th:text="${profil.prenom + ' ' + profil.nom}">Nom</div><span class="badge-soft b-info" th:text="${@fmt.roleLibelle(profil.role)}">Rôle</span></div></div>
+    <div class="carte-titre"><i class="bi bi-pencil-square"></i> Mes informations</div>
+    <form th:action="@{/profil}" method="post" autocomplete="on">
+      <input th:replace="~{fragments :: csrf}">
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label" for="prenom">Prénom</label><input class="form-control" id="prenom" name="prenom" th:value="${profil.prenom}" required></div>
+        <div class="col-md-6"><label class="form-label" for="nom">Nom</label><input class="form-control" id="nom" name="nom" th:value="${profil.nom}" required></div>
+        <div class="col-12"><label class="form-label" for="email">E-mail (non modifiable : c'est votre identifiant)</label><input class="form-control" id="email" th:value="${profil.email}" disabled></div>
+        <div class="col-12"><label class="form-label" for="tel">Téléphone</label><input class="form-control" id="tel" name="telephone" th:value="${profil.telephone}" inputmode="tel"></div>
+      </div>
+      <button class="btn btn-ocean mt-3" type="submit"><i class="bi bi-check2-circle"></i> Enregistrer</button>
+    </form>
+  </div></div>
+  <div class="carte"><div class="carte-corps">
+    <div class="carte-titre"><i class="bi bi-shield-lock"></i> Changer mon mot de passe</div>
+    <form th:action="@{/profil/mot-de-passe}" method="post" autocomplete="off">
+      <input th:replace="~{fragments :: csrf}">
+      <div class="mb-3"><label class="form-label" for="ancien">Mot de passe actuel</label><input class="form-control" id="ancien" type="password" name="ancien" required autocomplete="current-password"></div>
+      <div class="mb-3"><label class="form-label" for="nouveau">Nouveau mot de passe (8 caractères minimum)</label><input class="form-control" id="nouveau" type="password" name="nouveau" minlength="8" required autocomplete="new-password"></div>
+      <div class="mb-3"><label class="form-label" for="conf">Confirmer le nouveau mot de passe</label><input class="form-control" id="conf" type="password" name="confirmation" minlength="8" required autocomplete="new-password"></div>
+      <button class="btn btn-sun" type="submit"><i class="bi bi-key"></i> Modifier le mot de passe</button>
+    </form>
+    <p class="petit mt-3 mb-0">Pour votre sécurité, ne réutilisez pas un mot de passe d'un autre site.</p>
+  </div></div>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Réservations de mes logements · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="page-head">
+  <div><h1><i class="bi bi-calendar2-check"></i> Réservations de mes logements</h1><p class="sous">Le détail des clients est géré par votre agence.</p></div>
+  <div class="page-actions"></div>
+</div><form th:action="@{/proprio/reservations}" method="get" class="filtres" role="search"><label class="champ-icone"><i class="bi bi-search"></i><input type="search" name="q" th:value="${f.q}" placeholder="Réf., annonce, client…" aria-label="Recherche"></label><select name="statut" class="form-select" aria-label="Tous les statuts"><option value="">Tous les statuts</option><option th:each="s : ${statuts}" th:value="${s}" th:text="${@fmt.statut(s)}" th:selected="${s == f.statut}">x</option></select><label class="champ-date"><span>Du</span><input type="date" name="du" th:value="${f.du}"></label><label class="champ-date"><span>Au</span><input type="date" name="au" th:value="${f.au}"></label><button class="btn btn-ocean" type="submit"><i class="bi bi-funnel"></i> Filtrer</button><a class="btn btn-ghost" th:href="@{/proprio/reservations}"><i class="bi bi-x-circle"></i> Réinitialiser</a></form><div class="table-carte" th:unless="${p.vide}"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th scope="col">Réf.</th><th scope="col">Logement</th><th scope="col">Séjour</th><th scope="col">Total</th><th scope="col">Statut</th><th scope="col"></th></tr></thead>
+<tbody>
+<tr th:each="r : ${p.elements}">
+  <td><strong>#<span th:text="${r.id}">1</span></strong></td>
+  
+  <td th:text="${noms.get(r.logementId.toString())}">Annonce</td>
+  <td><span th:text="${@fmt.date(r.dateArrivee)}">d</span> <i class="bi bi-arrow-right text-muted"></i> <span th:text="${@fmt.date(r.dateDepart)}">d</span><span class="petit" th:text="${@fmt.nuits(r.dateArrivee, r.dateDepart) + ' nuit(s) · ' + r.nbVoyageurs + ' voyageur(s)'}">2 nuits</span></td>
+  <td class="fw-semibold" th:text="${@fmt.prix(r.prixTotal)}">0 €</td>
+  <td><span class="badge-soft" th:classappend="${'b-' + @fmt.badge(r.statut)}" th:text="${@fmt.statut(r.statut)}">statut</span></td>
+  <td class="text-end"><div class="actions-ligne"><a class="btn btn-soft btn-sm" th:href="@{/reservations/{id}(id=${r.id})}"><i class="bi bi-eye"></i> Détails</a></div></td>
+</tr>
+</tbody></table></div></div>
+<div class="vide" th:if="${p.vide}"><div class="vide-ico"><i class="bi bi-calendar2-x"></i></div><h3>Aucune réservation</h3><p>Aucune réservation ne correspond.</p></div><div th:replace="~{fragments :: pagination(${p})}"></div>
+</main>
+</body>
+</html>

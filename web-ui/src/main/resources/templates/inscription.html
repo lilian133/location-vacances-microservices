@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Créer un compte · Location Vacances</title></head>
+<body>
+<main class="auth">
+  <section class="auth-visuel">
+    <a class="marque text-decoration-none" th:href="@{/}"><span class="marque-ico"><i class="bi bi-sun-fill"></i></span><span><strong>Vacances</strong><small>Location &amp; séjours</small></span></a>
+    <h2>Le soleil, la mer, et un logement qui vous attend.</h2>
+    <p class="lead" style="max-width:420px">Réservez votre séjour, suivez vos paiements et laissez un avis, le tout au même endroit.</p>
+    <svg th:replace="~{fragments :: scene}"></svg>
+  </section>
+  <section class="auth-form">
+    <div class="carte"><div class="carte-corps p-4">
+      <div class="alert alert-danger alerte" th:if="${erreur}"><i class="bi bi-exclamation-triangle-fill"></i><span th:text="${erreur}"></span></div>
+      <div class="alert alert-success alerte" th:if="${ok}"><i class="bi bi-check-circle-fill"></i><span th:text="${ok}"></span></div>
+      <h1 class="fs-2">Créer un compte</h1><p class="sous mb-3">Rejoignez-nous pour réserver vos vacances.</p>
+      <form th:action="@{/inscription}" method="post" autocomplete="on">
+        <input th:replace="~{fragments :: csrf}">
+        <div class="row g-3">
+          <div class="col-6"><label class="form-label" for="prenom">Prénom</label><input class="form-control" id="prenom" name="prenom" required autofocus></div>
+          <div class="col-6"><label class="form-label" for="nom">Nom</label><input class="form-control" id="nom" name="nom" required></div>
+          <div class="col-12"><label class="form-label" for="email">E-mail</label><input class="form-control" id="email" type="email" name="email" required autocomplete="username"></div>
+          <div class="col-12"><label class="form-label" for="tel">Téléphone</label><input class="form-control" id="tel" name="telephone" inputmode="tel"></div>
+          <div class="col-12"><label class="form-label" for="mdp">Mot de passe (8 caractères minimum)</label><input class="form-control" id="mdp" type="password" name="motDePasse" minlength="8" required autocomplete="new-password"></div>
+        </div>
+        <button class="btn btn-sun w-100 mt-4" type="submit"><i class="bi bi-person-plus"></i> Créer mon compte</button>
+      </form>
+      <p class="text-center mt-3 mb-0 small">Déjà inscrit ? <a th:href="@{/connexion}">Se connecter</a></p>
+    </div></div>
+  </section>
+</main>
+</body>
+</html>

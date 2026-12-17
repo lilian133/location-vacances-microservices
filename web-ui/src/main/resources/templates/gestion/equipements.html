@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Équipements · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="page-head">
+  <div><h1><i class="bi bi-wifi"></i> Équipements</h1><p class="sous">Wifi, piscine, climatisation… proposés dans les logements.</p></div>
+  <div class="page-actions"></div>
+</div><div class="carte mb-4"><div class="carte-corps"><form th:action="@{/gestion/equipements}" method="post" class="d-flex gap-2 flex-wrap"><input th:replace="~{fragments :: csrf}">
+<label class="champ-icone"><i class="bi bi-plus-circle"></i><input name="nom" placeholder="Nouvel équipement (ex. Piscine)" required maxlength="60"></label><button class="btn btn-sun" type="submit"><i class="bi bi-plus-lg"></i> Ajouter</button></form></div></div><form th:action="@{/gestion/equipements}" method="get" class="filtres" role="search"><label class="champ-icone"><i class="bi bi-search"></i><input type="search" name="q" th:value="${f.q}" placeholder="Rechercher un équipement…" aria-label="Recherche"></label><button class="btn btn-ocean" type="submit"><i class="bi bi-funnel"></i> Filtrer</button><a class="btn btn-ghost" th:href="@{/gestion/equipements}"><i class="bi bi-x-circle"></i> Réinitialiser</a></form><div class="table-carte" th:unless="${p.vide}"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th scope="col">Équipement</th><th scope="col">Modifier le nom</th><th scope="col"></th></tr></thead>
+<tbody>
+<tr th:each="e : ${p.elements}"><td><i class="bi bi-check2-circle text-success me-2"></i><strong th:text="${e.nom}">Wifi</strong> <small class="petit d-inline" th:text="${'n° ' + e.id}">n°</small></td>
+<td><form th:action="@{/gestion/equipements/{id}/modifier(id=${e.id})}" method="post" class="d-flex gap-2"><input th:replace="~{fragments :: csrf}"><input class="form-control form-control-sm" name="nom" th:value="${e.nom}" required maxlength="60" aria-label="Nouveau nom"><button class="btn btn-soft btn-sm" type="submit"><i class="bi bi-check2"></i> Renommer</button></form></td>
+<td class="text-end"><form th:action="@{/gestion/equipements/{id}/supprimer(id=${e.id})}" method="post" data-confirm="Supprimer cet équipement ?" class="d-inline"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft btn-sm" type="submit"><i class="bi bi-trash3"></i> Supprimer</button></form></td></tr>
+</tbody></table></div></div>
+<div class="vide" th:if="${p.vide}"><div class="vide-ico"><i class="bi bi-wifi-off"></i></div><h3>Aucun équipement</h3><p>Ajoutez-en un avec le formulaire ci-dessus.</p></div><div th:replace="~{fragments :: pagination(${p})}"></div>
+</main>
+</body>
+</html>

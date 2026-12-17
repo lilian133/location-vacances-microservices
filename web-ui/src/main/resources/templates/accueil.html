@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Trouver un séjour · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<section class="hero">
+  <div class="hero-contenu">
+    <h1>Votre prochain séjour au soleil commence ici</h1>
+    <p class="lead">Villas, riads, appartements et studios sélectionnés par nos agences : réservez en quelques clics et partez l'esprit léger.</p>
+  </div>
+  <svg th:replace="~{fragments :: scene}"></svg>
+</section>
+
+<form th:action="@{/}" method="get" class="recherche-carte" role="search">
+  <div class="row g-3 align-items-end">
+    <div class="col-12 col-md-3"><label class="form-label" for="ville"><i class="bi bi-geo-alt"></i> Destination</label><input class="form-control" id="ville" name="ville" th:value="${f.ville}" placeholder="Agadir, Essaouira…"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="arrivee"><i class="bi bi-calendar-event"></i> Arrivée</label><input class="form-control" type="date" id="arrivee" name="arrivee" th:value="${f.arrivee}" data-futur data-arrivee="h"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="depart"><i class="bi bi-calendar-check"></i> Départ</label><input class="form-control" type="date" id="depart" name="depart" th:value="${f.depart}" data-futur data-depart="h"></div>
+    <div class="col-6 col-md-2"><label class="form-label" for="voyageurs"><i class="bi bi-people"></i> Voyageurs</label><input class="form-control" type="number" min="1" max="30" id="voyageurs" name="voyageurs" th:value="${f.voyageurs}" placeholder="2"></div>
+    <div class="col-6 col-md-3"><label class="form-label" for="prixMax"><i class="bi bi-cash-coin"></i> Prix max / nuit</label><input class="form-control" type="number" min="0" id="prixMax" name="prixMax" th:value="${f.prixMax}" placeholder="1000"></div>
+  </div>
+  <div class="d-flex flex-wrap gap-2 align-items-center mt-3">
+    <button class="btn btn-sm btn-ghost" type="button" data-bs-toggle="collapse" data-bs-target="#plus"><i class="bi bi-sliders"></i> Équipements</button>
+    <select name="tri" class="form-select form-select-sm w-auto" aria-label="Trier">
+      <option value="" th:selected="${#strings.isEmpty(f.tri)}">Tri : pertinence</option>
+      <option value="prix_asc" th:selected="${f.tri == 'prix_asc'}">Prix croissant</option>
+      <option value="prix_desc" th:selected="${f.tri == 'prix_desc'}">Prix décroissant</option>
+    </select>
+    <div class="ms-auto d-flex gap-2"><a class="btn btn-ghost" th:href="@{/}"><i class="bi bi-x-circle"></i> Effacer</a><button class="btn btn-sun" type="submit"><i class="bi bi-search"></i> Rechercher</button></div>
+  </div>
+  <div class="collapse mt-3" id="plus" th:classappend="${!equipementsChoisis.isEmpty()} ? 'show'">
+    <div class="d-flex flex-wrap gap-3">
+      <div class="form-check" th:each="e : ${equipementsDispo}">
+        <input class="form-check-input" type="checkbox" name="equipements" th:id="${'eq' + e.id}" th:value="${e.nom}" th:checked="${equipementsChoisis.contains(e.nom)}">
+        <label class="form-check-label" th:for="${'eq' + e.id}" th:text="${e.nom}">Wifi</label>
+      </div>
+      <span class="text-muted small" th:if="${equipementsDispo.isEmpty()}">Aucun équipement enregistré.</span>
+    </div>
+  </div>
+</form>
+
+<div class="d-flex justify-content-between align-items-end mt-4 mb-3">
+  <h2 class="m-0 fs-3"><i class="bi bi-stars text-warning"></i> Nos annonces</h2>
+  <span class="text-muted" th:text="${p.total + ' résultat(s)'}">3 résultats</span>
+</div>
+
+<div class="grille" th:unless="${p.vide}">
+  <a class="annonce-carte" th:each="a : ${p.elements}" th:href="@{/annonces/{id}(id=${a.id}, arrivee=${f.arrivee}, depart=${f.depart}, voyageurs=${f.voyageurs})}">
+    <div class="photo-wrap" th:with="ph=${photos.get(a.logementId.toString())}">
+      <img th:if="${!#strings.isEmpty(ph)}" th:src="${ph}" alt="" loading="lazy">
+      <div class="photo-vide" th:if="${#strings.isEmpty(ph)}"><i class="bi bi-umbrella-fill"></i></div>
+      <span class="prix-etiquette"><span th:text="${@fmt.prix(a.prixParNuit)}">80 €</span> <small>/ nuit</small></span>
+    </div>
+    <div class="annonce-corps">
+      <h2 th:text="${a.titre}">Titre</h2>
+      <div class="meta"><span><i class="bi bi-geo-alt-fill"></i><span th:text="${a.ville}">Agadir</span></span><span><i class="bi bi-people-fill"></i><span th:text="${a.capacite + ' pers.'}">4 pers.</span></span></div>
+      <div class="pastilles"><span th:each="e, st : ${a.equipements}" th:if="${st.index < 3}" th:text="${e}">Wifi</span></div>
+      <span class="btn btn-soft btn-sm mt-auto align-self-start">Voir le séjour <i class="bi bi-arrow-right ms-1"></i></span>
+    </div>
+  </a>
+</div>
+<div class="vide" th:if="${p.vide}"><div class="vide-ico"><i class="bi bi-binoculars"></i></div><h3>Aucune annonce trouvée</h3><p>Essayez d'autres dates, une autre ville ou retirez des filtres.</p><a class="btn btn-ocean" th:href="@{/}"><i class="bi bi-arrow-counterclockwise"></i> Tout afficher</a></div>
+<div th:replace="~{fragments :: pagination(${p})}"></div>
+</main>
+</body>
+</html>
