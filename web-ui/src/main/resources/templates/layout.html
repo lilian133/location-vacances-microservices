@@ -41,7 +41,8 @@
       <div class="nav-titre">Pilotage</div>
       <a class="nav-lien" th:href="@{/gestion}" th:classappend="${chemin == '/gestion'} ? 'actif'"><i class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
       <div class="nav-titre">Patrimoine</div>
-      <a class="nav-lien" th:href="@{/gestion/agences}" th:classappend="${#strings.startsWith(chemin, '/gestion/agences')} ? 'actif'"><i class="bi bi-buildings"></i><span>Agences</span></a>
+      <th:block th:if="${user.role == 'ADMIN'}"><a class="nav-lien" th:href="@{/gestion/agences}" th:classappend="${#strings.startsWith(chemin, '/gestion/agences')} ? 'actif'"><i class="bi bi-buildings"></i><span>Agences</span></a></th:block>
+      <a class="nav-lien" th:if="${user.agent and user.agenceId != null}" th:href="@{/gestion/agences/{id}(id=${user.agenceId})}" th:classappend="${#strings.startsWith(chemin, '/gestion/agences')} ? 'actif'"><i class="bi bi-buildings"></i><span>Mon agence</span></a>
       <a class="nav-lien" th:href="@{/gestion/proprietaires}" th:classappend="${#strings.startsWith(chemin, '/gestion/proprietaires')} ? 'actif'"><i class="bi bi-person-badge"></i><span>Propriétaires</span></a>
       <a class="nav-lien" th:href="@{/gestion/logements}" th:classappend="${#strings.startsWith(chemin, '/gestion/logements')} ? 'actif'"><i class="bi bi-houses"></i><span>Logements</span></a>
       <a class="nav-lien" th:href="@{/gestion/equipements}" th:classappend="${#strings.startsWith(chemin, '/gestion/equipements')} ? 'actif'"><i class="bi bi-wifi"></i><span>Équipements</span></a>
@@ -49,6 +50,7 @@
       <div class="nav-titre">Activité</div>
       <a class="nav-lien" th:href="@{/gestion/reservations}" th:classappend="${#strings.startsWith(chemin, '/gestion/reservations') or #strings.startsWith(chemin, '/reservations')} ? 'actif'"><i class="bi bi-calendar-check"></i><span>Réservations</span></a>
       <a class="nav-lien" th:href="@{/gestion/sejours}" th:classappend="${#strings.startsWith(chemin, '/gestion/sejours') or #strings.startsWith(chemin, '/sejours')} ? 'actif'"><i class="bi bi-luggage"></i><span>Séjours</span></a>
+      <a class="nav-lien" th:href="@{/gestion/clients}" th:classappend="${#strings.startsWith(chemin, '/gestion/clients')} ? 'actif'"><i class="bi bi-people"></i><span>Clients</span></a>
       <th:block th:if="${user.role == 'ADMIN'}">
         <div class="nav-titre">Administration</div>
         <a class="nav-lien" th:href="@{/admin/utilisateurs}" th:classappend="${#strings.startsWith(chemin, '/admin/utilisateurs')} ? 'actif'"><i class="bi bi-people"></i><span>Utilisateurs</span></a>

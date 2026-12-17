@@ -31,7 +31,8 @@
     <a class="btn btn-soft btn-sm" th:href="@{/logements/{id}(id=${logement.id})}"><i class="bi bi-info-circle"></i> Voir le logement</a></div></div>
   <div class="carte" th:if="${client != null}"><div class="carte-corps"><div class="carte-titre"><i class="bi bi-person-vcard"></i> Le client</div>
     <div class="d-flex align-items-center gap-3 mb-2"><span class="avatar avatar-lg" th:text="${@fmt.initiales(client.prenom, client.nom)}">AB</span><div><div class="fw-semibold" th:text="${client.prenom + ' ' + client.nom}">Nom</div><div class="petit" th:text="${client.email}">email</div></div></div>
-    <div class="petit"><i class="bi bi-telephone"></i> <span th:text="${client.telephone != null ? client.telephone : '—'}">06…</span></div></div></div>
+    <div class="petit"><i class="bi bi-telephone"></i> <span th:text="${client.telephone != null ? client.telephone : '—'}">06…</span></div>
+    <a class="btn btn-soft btn-sm mt-2" th:href="@{/gestion/clients/{id}(id=${client.id})}"><i class="bi bi-eye"></i> Fiche du client</a></div></div>
 </div>
 
 <div class="d-flex gap-2 mt-4 flex-wrap" th:if="${user.staff}">

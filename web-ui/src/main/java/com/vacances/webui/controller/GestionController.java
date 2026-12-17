@@ -3,6 +3,8 @@ package com.vacances.webui.controller;
 import com.vacances.webui.api.ApiClient;
 import com.vacances.webui.util.Pages;
 import com.vacances.webui.util.Texte;
+import com.vacances.webui.security.SessionUser;
+import jakarta.servlet.http.HttpSession;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -27,10 +29,12 @@ public class GestionController {
 
     private final ApiClient api;
     private final Libelles libelles;
+    private final Portee portee;
 
-    public GestionController(ApiClient api, Libelles libelles) {
+    public GestionController(ApiClient api, Libelles libelles, Portee portee) {
         this.api = api;
         this.libelles = libelles;
+        this.portee = portee;
     }
 
     static Map<String, Object> corps(Object... kv) {
@@ -75,11 +79,12 @@ public class GestionController {
     // ---------- Tableau de bord
     @GetMapping
     public String tableau(Model model) {
-        List<Map<String, Object>> reservations = api.liste("/api/reservations");
-        List<Map<String, Object>> sejours = api.liste("/api/sejours");
-        model.addAttribute("nbAgences", api.liste("/api/agences").size());
-        model.addAttribute("nbLogements", api.liste("/api/logements").size());
-        model.addAttribute("nbAnnonces", api.liste("/api/annonces").size());
+        List<Map<String, Object>> reservations = portee.reservations();
+        List<Map<String, Object>> sejours = portee.sejours();
+        model.addAttribute("nbAgences", portee.limitee() ? (portee.agenceId() == null ? 0 : 1) : api.liste("/api/agences").size());
+        model.addAttribute("nbLogements", portee.logements().size());
+        model.addAttribute("nbAnnonces", portee.annonces().size());
+        model.addAttribute("nbClients", reservations.stream().map(r -> r.get("clientId")).distinct().count());
         model.addAttribute("nbReservations", reservations.size());
         model.addAttribute("nbEnAttente", reservations.stream().filter(r -> "EN_ATTENTE".equals(r.get("statut"))).count());
         model.addAttribute("nbConfirmees", reservations.stream().filter(r -> "CONFIRMEE".equals(r.get("statut"))).count());
@@ -98,6 +103,7 @@ public class GestionController {
     @GetMapping("/agences")
     public String agences(@RequestParam(required = false) String q, @RequestParam(defaultValue = "1") int page, Model model) {
         List<Map<String, Object>> liste = api.liste("/api/agences").stream()
+                .filter(a -> !portee.limitee() || String.valueOf(a.get("id")).equals(String.valueOf(portee.agenceId())))
                 .filter(a -> Texte.contient(q, a.get("nom"), a.get("ville"), a.get("email"), a.get("telephone"))).toList();
         model.addAttribute("p", Pages.paginer(liste, page, PAR_PAGE, "/gestion/agences", filtre("q", q)));
         model.addAttribute("f", filtre("q", q));
@@ -152,21 +158,71 @@ public class GestionController {
         return "gestion/proprietaires";
     }
 
+    /**
+     * Création d'un propriétaire : si l'e-mail existe déjà, on renvoie vers la fiche existante (pas de doublon).
+     * Case « créer un compte » : le compte de connexion est créé d'abord, puis la fiche lui est rattachée.
+     */
     @PostMapping("/proprietaires")
     public String creerProprietaire(@RequestParam String nom, @RequestParam String prenom, @RequestParam String email,
                                     @RequestParam(required = false) String telephone,
                                     @RequestParam(required = false) String adresse,
-                                    @RequestParam(required = false) Long utilisateurId, RedirectAttributes flash) {
-        api.post("/api/proprietaires", corps("nom", nom, "prenom", prenom, "email", email,
-                "telephone", telephone, "adresse", adresse, "utilisateurId", utilisateurId));
-        flash.addFlashAttribute("ok", "Propriétaire créé.");
+                                    @RequestParam(required = false) Long utilisateurId,
+                                    @RequestParam(defaultValue = "false") boolean creerCompte,
+                                    @RequestParam(required = false) String motDePasse,
+                                    HttpSession session, RedirectAttributes flash) {
+        String mail = email.trim();
+        Map<String, Object> existant = api.liste("/api/proprietaires").stream()
+                .filter(p -> mail.equalsIgnoreCase(String.valueOf(p.get("email")))).findFirst().orElse(null);
+        if (existant != null) {
+            flash.addFlashAttribute("ok", "Ce propriétaire existe déjà : sa fiche est affichée, vous pouvez lui rattacher vos logements.");
+            return "redirect:/gestion/proprietaires/" + existant.get("id");
+        }
+        SessionUser u = (SessionUser) session.getAttribute("user");
+        Object compte = "ADMIN".equals(u.role()) ? utilisateurId : null; // le rattachement manuel est réservé à l'administrateur
+        if (creerCompte) {
+            if (motDePasse == null || motDePasse.length() < 8) {
+                flash.addFlashAttribute("erreur", "Le mot de passe provisoire doit contenir au moins 8 caractères.");
+                return "redirect:/gestion/proprietaires";
+            }
+            Map<String, Object> c = api.post("/api/users/proprietaire", corps("nom", nom, "prenom", prenom,
+                    "email", mail, "motDePasse", motDePasse, "telephone", telephone));
+            compte = c.get("id");
+        }
+        api.post("/api/proprietaires", corps("nom", nom, "prenom", prenom, "email", mail,
+                "telephone", telephone, "adresse", adresse, "utilisateurId", compte));
+        flash.addFlashAttribute("ok", creerCompte
+                ? "Propriétaire créé avec son compte de connexion. Transmettez-lui son e-mail et le mot de passe provisoire : il le changera depuis « Mon profil »."
+                : "Propriétaire créé.");
         return "redirect:/gestion/proprietaires";
+    }
+
+    /** Crée le compte de connexion d'un propriétaire qui n'en a pas encore et le rattache à sa fiche. */
+    @PostMapping("/proprietaires/{id}/compte")
+    public String creerCompteProprietaire(@PathVariable Long id, @RequestParam String motDePasse, RedirectAttributes flash) {
+        Map<String, Object> p = api.objet("/api/proprietaires/" + id);
+        if (p.get("utilisateurId") != null) {
+            flash.addFlashAttribute("erreur", "Ce propriétaire a déjà un compte.");
+            return "redirect:/gestion/proprietaires/" + id;
+        }
+        if (motDePasse.length() < 8) {
+            flash.addFlashAttribute("erreur", "Le mot de passe provisoire doit contenir au moins 8 caractères.");
+            return "redirect:/gestion/proprietaires/" + id;
+        }
+        Map<String, Object> c = api.post("/api/users/proprietaire", corps("nom", p.get("nom"), "prenom", p.get("prenom"),
+                "email", p.get("email"), "motDePasse", motDePasse, "telephone", p.get("telephone")));
+        api.put("/api/proprietaires/" + id, corpsComplet("nom", p.get("nom"), "prenom", p.get("prenom"), "email", p.get("email"),
+                "telephone", p.get("telephone"), "adresse", p.get("adresse"), "utilisateurId", c.get("id")));
+        flash.addFlashAttribute("ok", "Compte créé et rattaché. Transmettez-lui l'e-mail et le mot de passe provisoire.");
+        return "redirect:/gestion/proprietaires/" + id;
     }
 
     @GetMapping("/proprietaires/{id}")
     public String detailProprietaire(@PathVariable Long id, Model model) {
         model.addAttribute("proprietaire", api.objet("/api/proprietaires/" + id));
-        model.addAttribute("logements", api.liste("/api/logements", "proprietaireId", id));
+        List<Map<String, Object>> tous = api.liste("/api/logements", "proprietaireId", id);
+        model.addAttribute("logements", portee.reduire(tous, "id"));
+        model.addAttribute("autresLogements", tous.size() - portee.reduire(tous, "id").size());
+        model.addAttribute("modifiable", portee.proprietaireModifiable(id));
         return "gestion/proprietaire-detail";
     }
 
@@ -180,9 +236,13 @@ public class GestionController {
     public String modifierProprietaire(@PathVariable Long id, @RequestParam String nom, @RequestParam String prenom,
                                        @RequestParam String email, @RequestParam(required = false) String telephone,
                                        @RequestParam(required = false) String adresse,
-                                       @RequestParam(required = false) Long utilisateurId, RedirectAttributes flash) {
+                                       @RequestParam(required = false) Long utilisateurId,
+                                       HttpSession session, RedirectAttributes flash) {
+        SessionUser u = (SessionUser) session.getAttribute("user");
+        // Seul l'administrateur change le compte rattaché ; pour un agent on conserve le lien existant
+        Object compte = "ADMIN".equals(u.role()) ? utilisateurId : api.objet("/api/proprietaires/" + id).get("utilisateurId");
         api.put("/api/proprietaires/" + id, corpsComplet("nom", nom, "prenom", prenom, "email", email,
-                "telephone", telephone, "adresse", adresse, "utilisateurId", utilisateurId));
+                "telephone", telephone, "adresse", adresse, "utilisateurId", compte));
         flash.addFlashAttribute("ok", "Propriétaire modifié.");
         return "redirect:/gestion/proprietaires/" + id;
     }

@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Fiche client · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<a class="btn btn-ghost btn-sm mb-3" th:href="@{/gestion/clients}"><i class="bi bi-arrow-left"></i> Tous les clients</a>
+<div class="page-head"><div class="d-flex align-items-center gap-3"><span class="avatar" style="width:64px;height:64px;font-size:1.3rem" th:text="${@fmt.initiales(client.prenom, client.nom)}">AB</span>
+  <div><h1 class="m-0" th:text="${client.prenom + ' ' + client.nom}">Nom</h1><p class="sous m-0">Client n° <span th:text="${client.id}">1</span></p></div></div>
+  <div class="page-actions"><a class="btn btn-soft" th:if="${user.role == 'ADMIN'}" th:href="@{/admin/utilisateurs/{id}(id=${client.id})}"><i class="bi bi-person-gear"></i> Compte utilisateur</a></div></div>
+<div class="carte mb-4"><div class="carte-corps"><dl class="infos">
+  <div class="info"><dt><i class="bi bi-person"></i> Nom complet</dt><dd th:text="${client.prenom + ' ' + client.nom}">Nom</dd></div>
+  <div class="info"><dt><i class="bi bi-envelope"></i> E-mail</dt><dd th:text="${client.email}">email</dd></div>
+  <div class="info"><dt><i class="bi bi-telephone"></i> Téléphone</dt><dd th:text="${client.telephone != null ? client.telephone : '—'}">—</dd></div>
+  <div class="info"><dt><i class="bi bi-shield-check"></i> Compte</dt><dd><span class="badge-soft" th:classappend="${client.actif} ? 'b-success' : 'b-danger'" th:text="${client.actif} ? 'Actif' : 'Désactivé'">Actif</span></dd></div></dl>
+  <p class="petit mt-3 mb-0" th:if="${portee}"><i class="bi bi-info-circle"></i> Seules les réservations et séjours liés à votre agence sont affichés.</p></div></div>
+<h2 class="fs-4"><i class="bi bi-calendar2-check text-danger"></i> Réservations (<span th:text="${reservations.size()}">0</span>)</h2>
+<div class="table-carte mb-4" th:if="${!reservations.isEmpty()}"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Réf.</th><th>Annonce</th><th>Séjour</th><th>Total</th><th>Statut</th><th></th></tr></thead><tbody>
+<tr th:each="r : ${reservations}"><td th:text="${'#' + r.id}">#1</td><td th:text="${titres.get(r.annonceId.toString())}">Annonce</td><td th:text="${@fmt.date(r.dateArrivee) + ' → ' + @fmt.date(r.dateDepart)}">dates</td><td th:text="${@fmt.prix(r.prixTotal)}">0</td>
+<td><span class="badge-soft" th:classappend="${'b-' + @fmt.badge(r.statut)}" th:text="${@fmt.statut(r.statut)}">s</span></td><td class="text-end"><a class="btn btn-soft btn-sm" th:href="@{/reservations/{id}(id=${r.id})}"><i class="bi bi-eye"></i> Détails</a></td></tr></tbody></table></div></div>
+<h2 class="fs-4"><i class="bi bi-luggage text-danger"></i> Séjours (<span th:text="${sejours.size()}">0</span>)</h2>
+<div class="table-carte" th:if="${!sejours.isEmpty()}"><div class="table-responsive"><table class="table align-middle"><thead><tr><th>Réf.</th><th>Logement</th><th>Dates</th><th>Statut</th><th></th></tr></thead><tbody>
+<tr th:each="s : ${sejours}"><td th:text="${'#' + s.id}">#1</td><td th:text="${noms.get(s.logementId.toString())}">Logement</td><td th:text="${@fmt.date(s.dateArrivee) + ' → ' + @fmt.date(s.dateDepart)}">dates</td>
+<td><span class="badge-soft" th:classappend="${'b-' + @fmt.badge(s.statut)}" th:text="${@fmt.statut(s.statut)}">s</span></td><td class="text-end"><a class="btn btn-soft btn-sm" th:href="@{/sejours/{id}(id=${s.id})}"><i class="bi bi-eye"></i> Détails</a></td></tr></tbody></table></div></div>
+<p class="text-muted" th:if="${sejours.isEmpty()}">Aucun séjour pour le moment.</p>
+</main>
+</body>
+</html>

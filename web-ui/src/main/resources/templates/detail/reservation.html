@@ -50,7 +50,7 @@
     <div class="d-flex align-items-center gap-3 mb-2"><span class="avatar avatar-lg" th:text="${@fmt.initiales(client.prenom, client.nom)}">AB</span><div><div class="fw-semibold" th:text="${client.prenom + ' ' + client.nom}">Nom</div><div class="petit" th:text="${client.email}">email</div></div></div>
     <dl class="infos"><div class="info"><dt><i class="bi bi-telephone"></i> Téléphone</dt><dd th:text="${client.telephone != null ? client.telephone : '—'}">06…</dd></div>
       <div class="info"><dt><i class="bi bi-hash"></i> N° client</dt><dd th:text="${client.id}">1</dd></div></dl>
-    <a class="btn btn-soft btn-sm mt-2" th:if="${user.role == 'ADMIN'}" th:href="@{/admin/utilisateurs/{id}(id=${client.id})}"><i class="bi bi-eye"></i> Fiche du client</a>
+    <a class="btn btn-soft btn-sm mt-2" th:href="@{/gestion/clients/{id}(id=${client.id})}"><i class="bi bi-eye"></i> Fiche du client</a>
   </div></div>
 </div>
 

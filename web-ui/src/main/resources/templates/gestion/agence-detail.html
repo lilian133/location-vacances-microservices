@@ -6,7 +6,7 @@
 <a class="btn btn-ghost btn-sm mb-3" th:href="@{/gestion/agences}"><i class="bi bi-arrow-left"></i> Toutes les agences</a>
 <div class="page-head">
   <div><h1><i class="bi bi-buildings"></i> <span th:text="${agence.nom}">Agence</span></h1></div>
-  <div class="page-actions"><a class="btn btn-ocean" th:href="@{/gestion/agences/{id}/modifier(id=${agence.id})}"><i class="bi bi-pencil"></i> Modifier</a><form th:action="@{/gestion/agences/{id}/supprimer(id=${agence.id})}" method="post" data-confirm="Supprimer cette agence ?" class="d-inline"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft" type="submit"><i class="bi bi-trash3"></i> Supprimer</button></form></div>
+  <div class="page-actions"><th:block th:if="${user.role == 'ADMIN'}"><a class="btn btn-ocean" th:href="@{/gestion/agences/{id}/modifier(id=${agence.id})}"><i class="bi bi-pencil"></i> Modifier</a><form th:action="@{/gestion/agences/{id}/supprimer(id=${agence.id})}" method="post" data-confirm="Supprimer cette agence ?" class="d-inline"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft" type="submit"><i class="bi bi-trash3"></i> Supprimer</button></form></th:block></div>
 </div>
 <div class="carte mb-4"><div class="carte-corps"><dl class="infos">
  <div class="info"><dt><i class="bi bi-hash"></i> Numéro</dt><dd th:text="${agence.id}">1</dd></div>
