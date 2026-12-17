@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Annonces · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="page-head">
+  <div><h1><i class="bi bi-megaphone"></i> Annonces</h1><p class="sous">Publiez les logements, ouvrez des périodes de location et fixez les tarifs.</p></div>
+  <div class="page-actions"><a class="btn btn-sun" th:href="@{/gestion/logements}"><i class="bi bi-plus-circle"></i> Créer depuis un logement</a></div>
+</div><form th:action="@{/gestion/annonces}" method="get" class="filtres" role="search"><label class="champ-icone"><i class="bi bi-search"></i><input type="search" name="q" th:value="${f.q}" placeholder="Titre, ville, n°…" aria-label="Recherche"></label><button class="btn btn-ocean" type="submit"><i class="bi bi-funnel"></i> Filtrer</button><a class="btn btn-ghost" th:href="@{/gestion/annonces}"><i class="bi bi-x-circle"></i> Réinitialiser</a></form><div class="table-carte" th:unless="${p.vide}"><div class="table-responsive"><table class="table align-middle">
+<thead><tr><th scope="col">Annonce</th><th scope="col">Ville</th><th scope="col">Prix / nuit</th><th scope="col">Statut</th><th scope="col"></th></tr></thead>
+<tbody>
+<tr th:each="a : ${p.elements}"><td><div class="cellule-user" th:with="ph=${photos.get(a.logementId.toString())}"><img th:if="${!#strings.isEmpty(ph)}" th:src="${ph}" alt="" style="width:46px;height:46px;border-radius:12px;object-fit:cover"><span class="avatar" th:if="${#strings.isEmpty(ph)}"><i class="bi bi-image"></i></span><div><strong th:text="${a.titre}">Titre</strong><small th:text="${'n° ' + a.id}">n°</small></div></div></td>
+<td th:text="${a.ville}">Ville</td><td class="fw-semibold" th:text="${@fmt.prix(a.prixParNuit)}">0</td>
+<td><span class="badge-soft" th:classappend="${a.statut == 'PUBLIEE' ? 'b-success' : (a.statut == 'RETIREE' ? 'b-secondary' : 'b-warning')}" th:text="${@fmt.statut(a.statut)}">Publiée</span></td>
+<td class="text-end"><div class="actions-ligne"><a class="btn btn-soft btn-sm" th:href="@{/gestion/annonces/{id}(id=${a.id})}"><i class="bi bi-eye"></i> Détails</a><form th:action="@{/gestion/annonces/{id}/supprimer(id=${a.id})}" method="post" data-confirm="Supprimer cette annonce ?" class="d-inline"><input th:replace="~{fragments :: csrf}"><button class="btn btn-danger-soft btn-sm" type="submit"><i class="bi bi-trash3"></i> Supprimer</button></form></div></td></tr>
+</tbody></table></div></div>
+<div class="vide" th:if="${p.vide}"><div class="vide-ico"><i class="bi bi-megaphone"></i></div><h3>Aucune annonce</h3><p>Ouvrez un logement puis cliquez sur « Créer une annonce ».</p></div><div th:replace="~{fragments :: pagination(${p})}"></div>
+</main>
+</body>
+</html>

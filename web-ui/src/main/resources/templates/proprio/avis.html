@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Avis reçus · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="page-head">
+  <div><h1><i class="bi bi-star"></i> Avis reçus</h1><p class="sous">Ce que vos voyageurs pensent de vos logements.</p></div>
+  <div class="page-actions"></div>
+</div>
+<div class="carte mb-4" th:each="b : ${blocs}"><div class="carte-corps">
+  <div class="d-flex justify-content-between flex-wrap gap-2 mb-2"><h2 class="fs-5 m-0 serif" th:text="${b.logement.nom}">Logement</h2>
+    <span th:if="${b.resume != null and b.resume.nombreAvis > 0}"><span class="stars" th:text="${@fmt.etoiles(b.resume.noteMoyenne)}">★</span> <span class="petit d-inline" th:text="${#numbers.formatDecimal(b.resume.noteMoyenne,1,1) + ' / 5 · ' + b.resume.nombreAvis + ' avis'}">4,5</span></span></div>
+  <div class="avis-carte" th:each="v : ${b.avis}"><span class="stars" th:text="${@fmt.etoiles(v.note)}">★★★★★</span> <span class="petit d-inline ms-2" th:text="${@fmt.date(v.dateAvis)}">date</span><p class="m-0 mt-1" th:text="${v.commentaire}">Commentaire</p></div>
+  <p class="text-muted m-0" th:if="${b.avis.isEmpty()}">Aucun avis pour ce logement.</p>
+</div></div>
+<div th:if="${blocs.isEmpty()}"><div class="vide"><div class="vide-ico"><i class="bi bi-star"></i></div><h3>Aucun avis</h3><p>Les avis apparaîtront après les premiers séjours terminés.</p></div></div>
+</main>
+</body>
+</html>

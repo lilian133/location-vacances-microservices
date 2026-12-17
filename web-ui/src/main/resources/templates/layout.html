@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:fragment="layout(titre, contenu)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0e7490">
+  <title th:replace="${titre}">Location Vacances</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&amp;family=Playfair+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link th:href="@{/css/style.css}" rel="stylesheet">
+</head>
+<body th:classappend="${pleinEcran} ? 'plein-ecran'">
+<a class="lien-evitement" href="#contenu">Aller au contenu</a>
+<div class="app">
+  <aside class="sidebar" id="sidebar" th:unless="${pleinEcran}" aria-label="Menu principal">
+  <a class="marque" th:href="@{/}"><span class="marque-ico"><i class="bi bi-sun-fill"></i></span><span><strong>Vacances</strong><small>Location &amp; séjours</small></span></a>
+  <nav class="nav-menu">
+    <div class="nav-titre">Découvrir</div>
+    <a class="nav-lien" th:href="@{/}" th:classappend="${chemin == '/' or #strings.startsWith(chemin, '/annonces') or #strings.startsWith(chemin, '/logements')} ? 'actif'"><i class="bi bi-compass"></i><span>Découvrir</span></a>
+    <th:block th:if="${user == null}">
+      <a class="nav-lien" th:href="@{/connexion}" th:classappend="${#strings.startsWith(chemin, '/connexion')} ? 'actif'"><i class="bi bi-box-arrow-in-right"></i><span>Connexion</span></a>
+      <a class="nav-lien" th:href="@{/inscription}" th:classappend="${#strings.startsWith(chemin, '/inscription')} ? 'actif'"><i class="bi bi-person-plus"></i><span>Inscription</span></a>
+    </th:block>
+    <th:block th:if="${user != null and user.role == 'CLIENT'}">
+      <div class="nav-titre">Mon espace</div>
+      <a class="nav-lien" th:href="@{/client/reservations}" th:classappend="${#strings.startsWith(chemin, '/client/reservations') or #strings.startsWith(chemin, '/reservations')} ? 'actif'"><i class="bi bi-calendar-check"></i><span>Mes réservations</span></a>
+      <a class="nav-lien" th:href="@{/client/sejours}" th:classappend="${#strings.startsWith(chemin, '/client/sejours') or #strings.startsWith(chemin, '/sejours')} ? 'actif'"><i class="bi bi-luggage"></i><span>Mes séjours</span></a>
+      <a class="nav-lien" th:href="@{/client/notifications}" th:classappend="${#strings.startsWith(chemin, '/client/notifications')} ? 'actif'"><i class="bi bi-bell"></i><span>Notifications</span><span class="pastille" th:if="${nonLues > 0}" th:text="${nonLues}">0</span></a>
+    </th:block>
+    <th:block th:if="${user != null and user.role == 'PROPRIETAIRE'}">
+      <div class="nav-titre">Mes biens</div>
+      <a class="nav-lien" th:href="@{/proprio}" th:classappend="${chemin == '/proprio'} ? 'actif'"><i class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
+      <a class="nav-lien" th:href="@{/proprio/reservations}" th:classappend="${#strings.startsWith(chemin, '/proprio/reservations') or #strings.startsWith(chemin, '/reservations')} ? 'actif'"><i class="bi bi-calendar-check"></i><span>Réservations</span></a>
+      <a class="nav-lien" th:href="@{/proprio/sejours}" th:classappend="${#strings.startsWith(chemin, '/proprio/sejours') or #strings.startsWith(chemin, '/sejours')} ? 'actif'"><i class="bi bi-luggage"></i><span>Séjours</span></a>
+      <a class="nav-lien" th:href="@{/proprio/avis}" th:classappend="${#strings.startsWith(chemin, '/proprio/avis')} ? 'actif'"><i class="bi bi-star"></i><span>Avis reçus</span></a>
+    </th:block>
+    <th:block th:if="${user != null and user.staff}">
+      <div class="nav-titre">Pilotage</div>
+      <a class="nav-lien" th:href="@{/gestion}" th:classappend="${chemin == '/gestion'} ? 'actif'"><i class="bi bi-speedometer2"></i><span>Tableau de bord</span></a>
+      <div class="nav-titre">Patrimoine</div>
+      <a class="nav-lien" th:href="@{/gestion/agences}" th:classappend="${#strings.startsWith(chemin, '/gestion/agences')} ? 'actif'"><i class="bi bi-buildings"></i><span>Agences</span></a>
+      <a class="nav-lien" th:href="@{/gestion/proprietaires}" th:classappend="${#strings.startsWith(chemin, '/gestion/proprietaires')} ? 'actif'"><i class="bi bi-person-badge"></i><span>Propriétaires</span></a>
+      <a class="nav-lien" th:href="@{/gestion/logements}" th:classappend="${#strings.startsWith(chemin, '/gestion/logements')} ? 'actif'"><i class="bi bi-houses"></i><span>Logements</span></a>
+      <a class="nav-lien" th:href="@{/gestion/equipements}" th:classappend="${#strings.startsWith(chemin, '/gestion/equipements')} ? 'actif'"><i class="bi bi-wifi"></i><span>Équipements</span></a>
+      <a class="nav-lien" th:href="@{/gestion/annonces}" th:classappend="${#strings.startsWith(chemin, '/gestion/annonces')} ? 'actif'"><i class="bi bi-megaphone"></i><span>Annonces</span></a>
+      <div class="nav-titre">Activité</div>
+      <a class="nav-lien" th:href="@{/gestion/reservations}" th:classappend="${#strings.startsWith(chemin, '/gestion/reservations') or #strings.startsWith(chemin, '/reservations')} ? 'actif'"><i class="bi bi-calendar-check"></i><span>Réservations</span></a>
+      <a class="nav-lien" th:href="@{/gestion/sejours}" th:classappend="${#strings.startsWith(chemin, '/gestion/sejours') or #strings.startsWith(chemin, '/sejours')} ? 'actif'"><i class="bi bi-luggage"></i><span>Séjours</span></a>
+      <th:block th:if="${user.role == 'ADMIN'}">
+        <div class="nav-titre">Administration</div>
+        <a class="nav-lien" th:href="@{/admin/utilisateurs}" th:classappend="${#strings.startsWith(chemin, '/admin/utilisateurs')} ? 'actif'"><i class="bi bi-people"></i><span>Utilisateurs</span></a>
+      </th:block>
+    </th:block>
+    <th:block th:if="${user != null}">
+      <div class="nav-titre">Compte</div>
+      <a class="nav-lien" th:href="@{/profil}" th:classappend="${#strings.startsWith(chemin, '/profil')} ? 'actif'"><i class="bi bi-person-circle"></i><span>Mon profil</span></a>
+    </th:block>
+  </nav>
+  <div class="sidebar-pied" th:if="${user != null}">
+    <div class="carte-user"><span class="avatar avatar-lg" th:text="${@fmt.initiales(user.prenom, user.nom)}">AB</span>
+      <div><strong th:text="${user.nomComplet}">Nom</strong><small th:text="${@fmt.roleLibelle(user.role)}">Rôle</small></div></div>
+    <form th:action="@{/deconnexion}" method="post"><input th:replace="~{fragments :: csrf}"><button class="btn btn-deco" type="submit"><i class="bi bi-box-arrow-right"></i> Déconnexion</button></form>
+  </div>
+  <div class="sidebar-vague" aria-hidden="true"><i class="bi bi-umbrella-fill"></i><i class="bi bi-brightness-high-fill"></i><i class="bi bi-water"></i></div>
+</aside>
+  <div class="rideau" id="rideau"></div>
+  <div class="colonne">
+    <header class="topbar" th:unless="${pleinEcran}">
+  <button class="burger" type="button" id="burger" aria-label="Ouvrir le menu" aria-controls="sidebar" aria-expanded="false"><i class="bi bi-list"></i></button>
+  <form th:action="@{/}" method="get" class="recherche-rapide" role="search">
+    <i class="bi bi-geo-alt"></i><input type="search" name="ville" placeholder="Où partez-vous ? Agadir, Marrakech, Essaouira…" aria-label="Destination">
+    <button type="submit" class="btn btn-ocean btn-sm">Rechercher</button>
+  </form>
+  <div class="topbar-droite">
+    <a class="icone-cloche" th:if="${user != null and user.role == 'CLIENT'}" th:href="@{/client/notifications}" aria-label="Notifications"><i class="bi bi-bell"></i><span class="pastille" th:if="${nonLues > 0}" th:text="${nonLues}">0</span></a>
+    <th:block th:if="${user == null}"><a class="btn btn-ghost btn-sm" th:href="@{/connexion}">Connexion</a><a class="btn btn-sun btn-sm" th:href="@{/inscription}">Créer un compte</a></th:block>
+    <div class="dropdown" th:if="${user != null}">
+      <button class="chip-user dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><span class="avatar" th:text="${@fmt.initiales(user.prenom, user.nom)}">AB</span><span class="chip-nom" th:text="${user.prenom}">Prénom</span></button>
+      <ul class="dropdown-menu dropdown-menu-end shadow">
+        <li><h6 class="dropdown-header" th:text="${user.email}">email</h6></li>
+        <li><a class="dropdown-item" th:href="@{/profil}"><i class="bi bi-person-circle"></i> Mon profil</a></li>
+        <li><hr class="dropdown-divider"></li>
+        <li><form th:action="@{/deconnexion}" method="post" class="m-0"><input th:replace="~{fragments :: csrf}"><button class="dropdown-item" type="submit"><i class="bi bi-box-arrow-right"></i> Déconnexion</button></form></li>
+      </ul>
+    </div>
+  </div>
+</header>
+    <div class="contenu" id="contenu">
+      <div class="alert alert-success alerte" role="alert" th:if="${ok}"><i class="bi bi-check-circle-fill"></i><span th:text="${ok}"></span></div>
+      <div class="alert alert-danger alerte" role="alert" th:if="${erreur}"><i class="bi bi-exclamation-triangle-fill"></i><span th:text="${erreur}"></span></div>
+      <th:block th:replace="${contenu}"></th:block>
+    </div>
+    <footer class="pied" th:unless="${pleinEcran}">
+      <span><i class="bi bi-sun"></i> Location Vacances · Projet d'architecture logicielle · ENSA Agadir</span>
+      <span class="astuce"><i class="bi bi-keyboard"></i> Dans un formulaire : <kbd>↑</kbd> <kbd>↓</kbd> pour changer de champ, <kbd>Ctrl</kbd> + <kbd>↑</kbd> <kbd>↓</kbd> pour les listes et les dates</span>
+    </footer>
+  </div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

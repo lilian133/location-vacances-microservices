@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Modifier le propriétaire · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="page-head">
+  <div><h1><i class="bi bi-pencil-square"></i> Modifier le propriétaire</h1></div>
+  <div class="page-actions"></div>
+</div>
+<div class="carte"><div class="carte-corps"><form th:action="@{/gestion/proprietaires/{id}/modifier(id=${proprietaire.id})}" method="post"><input th:replace="~{fragments :: csrf}"><div class="row g-3"><div class="col-md-6"><label class="form-label" for="prenom">Prénom</label><input class="form-control" id="prenom" name="prenom" type="text" th:value="${proprietaire.prenom}" required autofocus ></div><div class="col-md-6"><label class="form-label" for="nom">Nom</label><input class="form-control" id="nom" name="nom" type="text" th:value="${proprietaire.nom}" required  ></div><div class="col-md-6"><label class="form-label" for="email">E-mail</label><input class="form-control" id="email" name="email" type="email" th:value="${proprietaire.email}" required  ></div><div class="col-md-6"><label class="form-label" for="telephone">Téléphone</label><input class="form-control" id="telephone" name="telephone" type="text" th:value="${proprietaire.telephone}"  inputmode="tel" ></div><div class="col-md-8"><label class="form-label" for="adresse">Adresse</label><input class="form-control" id="adresse" name="adresse" type="text" th:value="${proprietaire.adresse}"   ></div><div class="col-md-4"><label class="form-label" for="utilisateurId">N° du compte utilisateur (facultatif)</label><input class="form-control" id="utilisateurId" name="utilisateurId" type="number" th:value="${proprietaire.utilisateurId}"  min="1" ></div></div><div class="d-flex gap-2 mt-3"><button class="btn btn-ocean" type="submit"><i class="bi bi-check2-circle"></i> Enregistrer</button><a class="btn btn-ghost" th:href="@{/gestion/proprietaires/{id}(id=${proprietaire.id})}">Annuler</a></div></form></div></div>
+</main>
+</body>
+</html>

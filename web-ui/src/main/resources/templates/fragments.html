@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<body>
+<input type="hidden" name="_csrf" th:value="${csrf}" th:fragment="csrf">
+
+<svg th:fragment="scene" class="scene" viewBox="0 0 1440 360" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false">
+  <g class="soleil"><circle cx="1180" cy="120" r="46" fill="#ffd166"/><g class="rayons" stroke="#ffd166" stroke-width="6" stroke-linecap="round"><line x1="1180" y1="52" x2="1180" y2="30" transform="rotate(0 1180 120)"/><line x1="1180" y1="52" x2="1180" y2="30" transform="rotate(45 1180 120)"/><line x1="1180" y1="52" x2="1180" y2="30" transform="rotate(90 1180 120)"/><line x1="1180" y1="52" x2="1180" y2="30" transform="rotate(135 1180 120)"/><line x1="1180" y1="52" x2="1180" y2="30" transform="rotate(180 1180 120)"/><line x1="1180" y1="52" x2="1180" y2="30" transform="rotate(225 1180 120)"/><line x1="1180" y1="52" x2="1180" y2="30" transform="rotate(270 1180 120)"/><line x1="1180" y1="52" x2="1180" y2="30" transform="rotate(315 1180 120)"/></g></g>
+  <g class="nuage nuage1" fill="#fff" opacity=".9"><ellipse cx="240" cy="90" rx="60" ry="20"/><ellipse cx="285" cy="78" rx="42" ry="22"/><ellipse cx="205" cy="82" rx="36" ry="16"/></g>
+  <g class="nuage nuage2" fill="#fff" opacity=".75"><ellipse cx="700" cy="52" rx="52" ry="16"/><ellipse cx="740" cy="44" rx="34" ry="17"/></g>
+  <g transform="translate(760 222)"><g class="voilier"><path d="M0 0 L124 0 L102 24 L20 24 Z" fill="#fff"/><path d="M62 -8 L62 -96 L116 -8 Z" fill="#fff"/><path d="M54 -8 L54 -70 L18 -8 Z" fill="#ffb4a2"/></g></g>
+  <path class="vague v1" d="M0 250 Q 45 234 90 250 T 180 250 Q 225 234 270 250 T 360 250 Q 405 234 450 250 T 540 250 Q 585 234 630 250 T 720 250 Q 765 234 810 250 T 900 250 Q 945 234 990 250 T 1080 250 Q 1125 234 1170 250 T 1260 250 Q 1305 234 1350 250 T 1440 250 Q 1485 234 1530 250 T 1620 250 Q 1665 234 1710 250 T 1800 250 Q 1845 234 1890 250 T 1980 250 Q 2025 234 2070 250 T 2160 250 Q 2205 234 2250 250 T 2340 250 Q 2385 234 2430 250 T 2520 250 Q 2565 234 2610 250 T 2700 250 Q 2745 234 2790 250 T 2880 250 V 360 H 0 Z" fill="#7dd3e0" opacity=".55"/>
+  <path class="vague v2" d="M0 280 Q 45 266 90 280 T 180 280 Q 225 266 270 280 T 360 280 Q 405 266 450 280 T 540 280 Q 585 266 630 280 T 720 280 Q 765 266 810 280 T 900 280 Q 945 266 990 280 T 1080 280 Q 1125 266 1170 280 T 1260 280 Q 1305 266 1350 280 T 1440 280 Q 1485 266 1530 280 T 1620 280 Q 1665 266 1710 280 T 1800 280 Q 1845 266 1890 280 T 1980 280 Q 2025 266 2070 280 T 2160 280 Q 2205 266 2250 280 T 2340 280 Q 2385 266 2430 280 T 2520 280 Q 2565 266 2610 280 T 2700 280 Q 2745 266 2790 280 T 2880 280 V 360 H 0 Z" fill="#2aa3bb" opacity=".75"/>
+  <path class="vague v3" d="M0 312 Q 45 300 90 312 T 180 312 Q 225 300 270 312 T 360 312 Q 405 300 450 312 T 540 312 Q 585 300 630 312 T 720 312 Q 765 300 810 312 T 900 312 Q 945 300 990 312 T 1080 312 Q 1125 300 1170 312 T 1260 312 Q 1305 300 1350 312 T 1440 312 Q 1485 300 1530 312 T 1620 312 Q 1665 300 1710 312 T 1800 312 Q 1845 300 1890 312 T 1980 312 Q 2025 300 2070 312 T 2160 312 Q 2205 300 2250 312 T 2340 312 Q 2385 300 2430 312 T 2520 312 Q 2565 300 2610 312 T 2700 312 Q 2745 300 2790 312 T 2880 312 V 360 H 0 Z" fill="#0e7490"/>
+  <g class="palmier"><path d="M120 360 C132 300 152 250 140 190" stroke="#8b5e3c" stroke-width="13" fill="none" stroke-linecap="round"/><g stroke="#1b7a4b" stroke-width="11" fill="none" stroke-linecap="round"><path d="M140 190 C100 160 60 170 28 204"/><path d="M140 190 C112 142 82 130 40 140"/><path d="M140 190 C172 150 212 140 252 162"/><path d="M140 190 C160 130 192 100 234 100"/><path d="M140 190 C130 140 120 110 132 78"/></g><circle cx="136" cy="196" r="7" fill="#5c3b1e"/><circle cx="150" cy="198" r="7" fill="#5c3b1e"/></g>
+</svg>
+
+<div th:fragment="vague-bas" class="vague-bas" aria-hidden="true"><svg viewBox="0 0 1440 60" preserveAspectRatio="none"><path d="M0 30 Q 180 0 360 30 T 720 30 T 1080 30 T 1440 30 V 60 H 0 Z" fill="currentColor"/></svg></div>
+
+<nav th:fragment="pagination(p)" th:if="${p.total > 0}" class="pager-wrap" aria-label="Pagination">
+  <div class="pager-info">Affichage de <strong th:text="${p.debut}">1</strong> à <strong th:text="${p.fin}">8</strong> sur <strong th:text="${p.total}">20</strong> résultat(s)</div>
+  <ul class="pagination pager" th:if="${p.pages > 1}">
+    <li class="page-item" th:classappend="${p.page == 1} ? 'disabled'"><a class="page-link" th:href="${p.base + 'page=' + (p.page - 1)}" aria-label="Page précédente"><i class="bi bi-chevron-left"></i></a></li>
+    <th:block th:each="n : ${p.numeros}">
+      <li class="page-item disabled" th:if="${n == 0}"><span class="page-link">…</span></li>
+      <li class="page-item" th:if="${n != 0}" th:classappend="${n == p.page} ? 'active'"><a class="page-link" th:href="${p.base + 'page=' + n}" th:text="${n}">1</a></li>
+    </th:block>
+    <li class="page-item" th:classappend="${p.page == p.pages} ? 'disabled'"><a class="page-link" th:href="${p.base + 'page=' + (p.page + 1)}" aria-label="Page suivante"><i class="bi bi-chevron-right"></i></a></li>
+  </ul>
+</nav>
+</body>
+</html>

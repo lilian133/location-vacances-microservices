@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Nouvelle annonce · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<a class="btn btn-ghost btn-sm mb-3" th:href="@{/gestion/logements/{id}(id=${logement.id})}"><i class="bi bi-arrow-left"></i> Retour au logement</a><div class="page-head">
+  <div><h1><i class="bi bi-megaphone"></i> Nouvelle annonce</h1><p class="sous">Pour le logement : <strong th:text="${logement.nom}">Nom</strong></p></div>
+  <div class="page-actions"></div>
+</div>
+<div class="carte"><div class="carte-corps"><form th:action="@{/gestion/annonces}" method="post"><input th:replace="~{fragments :: csrf}"><input type="hidden" name="logementId" th:value="${logement.id}">
+<div class="mb-3"><label class="form-label" for="titre">Titre</label><input class="form-control" id="titre" name="titre" required maxlength="150" autofocus th:value="${logement.nom}"></div>
+<div class="mb-3"><label class="form-label" for="description">Description</label><textarea class="form-control" id="description" name="description" rows="4" maxlength="2000" th:text="${logement.description}"></textarea></div>
+<button class="btn btn-ocean" type="submit"><i class="bi bi-check2-circle"></i> Créer l'annonce</button></form></div></div>
+</main>
+</body>
+</html>

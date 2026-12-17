@@ -1,0 +1,26 @@
+server:
+  port: 8090
+  servlet:
+    session:
+      timeout: 30m
+      cookie:
+        http-only: true
+        same-site: lax
+
+spring:
+  application:
+    name: web-ui
+  thymeleaf:
+    cache: false
+  servlet:
+    multipart:
+      max-file-size: 5MB
+      max-request-size: 30MB
+
+# Le web-ui ne connaît que la gateway : jamais les services directement
+gateway:
+  url: http://localhost:8080
+
+# Dossier où sont enregistrées les photos envoyées depuis l'appareil (hors du dépôt Git : voir .gitignore)
+app:
+  uploads-dir: uploads

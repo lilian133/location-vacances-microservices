@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Espace propriétaire · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<div class="accueil-bandeau"><i class="bi bi-brightness-high deco"></i><h1>Bonjour <span th:text="${user.prenom}">Prénom</span> 👋</h1><p>Voici l'activité de vos logements.</p></div>
+<div class="alert alert-warning" th:if="${sansProfil}"><i class="bi bi-info-circle"></i> Votre compte n'est pas encore rattaché à une fiche propriétaire. Contactez votre agence pour afficher vos logements.</div>
+<div class="kpis">
+  <div class="kpi"><div class="ico g1"><i class="bi bi-houses"></i></div><div class="val" th:text="${logements.size()}">0</div><div class="lib">Logements</div></div>
+  <div class="kpi"><div class="ico g2"><i class="bi bi-calendar2-check"></i></div><div class="val" th:text="${nbReservations}">0</div><div class="lib">Réservations</div></div>
+  <div class="kpi"><div class="ico g3"><i class="bi bi-patch-check"></i></div><div class="val" th:text="${nbConfirmees}">0</div><div class="lib">Confirmées</div></div>
+  <div class="kpi"><div class="ico g4"><i class="bi bi-cash-coin"></i></div><div class="val" th:text="${@fmt.prix(revenus)}">0 €</div><div class="lib">Revenus confirmés</div></div>
+  <div class="kpi"><div class="ico g1"><i class="bi bi-door-open"></i></div><div class="val" th:text="${nbSejoursEnCours}">0</div><div class="lib">Séjours en cours</div></div>
+  <div class="kpi"><div class="ico g2"><i class="bi bi-hourglass-split"></i></div><div class="val" th:text="${nbSejoursAVenir}">0</div><div class="lib">Séjours à venir</div></div>
+</div>
+<h2 class="fs-4 mb-3"><i class="bi bi-houses text-danger"></i> Mes logements</h2>
+<div class="grille" th:if="${!logements.isEmpty()}">
+  <a class="annonce-carte" th:each="l : ${logements}" th:href="@{/logements/{id}(id=${l.id})}">
+    <div class="photo-wrap" th:with="ph=${photos.get(l.id.toString())}">
+      <img th:if="${!#strings.isEmpty(ph)}" th:src="${ph}" alt="" loading="lazy">
+      <div class="photo-vide" th:if="${#strings.isEmpty(ph)}"><i class="bi" th:classappend="${@fmt.icone(l.type)}"></i></div>
+      <span class="type-etiquette" th:text="${@fmt.statut(l.type)}">Villa</span></div>
+    <div class="annonce-corps"><h2 th:text="${l.nom}">Nom</h2><div class="meta"><span><i class="bi bi-geo-alt-fill"></i><span th:text="${l.ville}">Ville</span></span><span><i class="bi bi-people-fill"></i><span th:text="${l.capacite}">4</span></span></div>
+      <span class="badge-soft align-self-start" th:classappend="${l.actif} ? 'b-success' : 'b-secondary'" th:text="${l.actif} ? 'Actif' : 'Inactif'">Actif</span></div>
+  </a>
+</div>
+<div th:if="${logements.isEmpty()}"><div class="vide"><div class="vide-ico"><i class="bi bi-house-door"></i></div><h3>Aucun logement</h3><p>Vos logements apparaîtront ici dès que votre agence les aura enregistrés.</p></div></div>
+<div class="raccourcis mt-4">
+  <a class="raccourci" th:href="@{/proprio/reservations}"><i class="bi bi-calendar2-check"></i> Mes réservations</a>
+  <a class="raccourci" th:href="@{/proprio/sejours}"><i class="bi bi-luggage"></i> Mes séjours</a>
+  <a class="raccourci" th:href="@{/proprio/avis}"><i class="bi bi-star"></i> Avis reçus</a>
+  <a class="raccourci" th:href="@{/profil}"><i class="bi bi-person-circle"></i> Mon profil</a>
+</div>
+</main>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org" th:replace="~{layout :: layout(~{::title}, ~{::main})}">
+<head><title>Modifier l'utilisateur · Location Vacances</title></head>
+<body>
+<main class="content-inner">
+<a class="btn btn-ghost btn-sm mb-3" th:href="@{/admin/utilisateurs/{id}(id=${u.id})}"><i class="bi bi-arrow-left"></i> Retour à la fiche</a><div class="page-head">
+  <div><h1><i class="bi bi-pencil-square"></i> Modifier l'utilisateur</h1></div>
+  <div class="page-actions"></div>
+</div>
+<div class="carte"><div class="carte-corps"><form th:action="@{/admin/utilisateurs/{id}/modifier(id=${u.id})}" method="post"><input th:replace="~{fragments :: csrf}"><div class="row g-3"><div class="col-md-6"><label class="form-label" for="prenom">Prénom</label><input class="form-control" id="prenom" name="prenom" type="text" th:value="${u.prenom}" required autofocus ></div><div class="col-md-6"><label class="form-label" for="nom">Nom</label><input class="form-control" id="nom" name="nom" type="text" th:value="${u.nom}" required  ></div><div class="col-md-6"><label class="form-label" for="email">E-mail (non modifiable)</label><input class="form-control" id="email" th:value="${u.email}" disabled></div><div class="col-md-6"><label class="form-label" for="telephone">Téléphone</label><input class="form-control" id="telephone" name="telephone" type="text" th:value="${u.telephone}"  inputmode="tel" ></div><div class="col-md-3"><label class="form-label" for="role">Rôle</label><select class="form-select" id="role" name="role" required><option th:each="r : ${roles}" th:value="${r}" th:text="${@fmt.roleLibelle(r)}" th:selected="${r == u.role}">CLIENT</option></select></div><div class="col-md-3"><label class="form-label" for="agenceId">Agence (agents)</label><select class="form-select" id="agenceId" name="agenceId"><option value="">Aucune</option><option th:each="a : ${agences}" th:value="${a.id}" th:text="${a.nom}" th:selected="${a.id == u.agenceId}">Agence</option></select></div></div><div class="d-flex gap-2 mt-3"><button class="btn btn-ocean" type="submit"><i class="bi bi-check2-circle"></i> Enregistrer</button><a class="btn btn-ghost" th:href="@{/admin/utilisateurs/{id}(id=${u.id})}">Annuler</a></div>
+<p class="petit mt-3 mb-0">Le mot de passe d'un utilisateur ne se modifie pas ici : chacun le change depuis « Mon profil ».</p></form></div></div>
+</main>
+</body>
+</html>
