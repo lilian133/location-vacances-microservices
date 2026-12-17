@@ -45,11 +45,14 @@ public class JwtAuthenticationFilter implements GlobalFilter, Ordered {
 
     // La première règle qui correspond est appliquée
     private static final List<Regle> REGLES = List.of(
+            authentifie("*", "/api/auth/me"),
+            authentifie("*", "/api/auth/me/**"),
             publique("*", "/api/auth/**"),
             publique("GET", "/api/annonces/**"),
             publique("GET", "/api/avis/**"),
             publique("GET", "/api/logements/**"),
             publique("GET", "/api/equipements/**"),
+            roles("GET", "/api/users/*", "ADMIN", "AGENT"),
             roles("*", "/api/users/**", "ADMIN"),
             roles("GET", "/api/agences/**", "ADMIN", "AGENT"),
             roles("*", "/api/agences/**", "ADMIN"),
