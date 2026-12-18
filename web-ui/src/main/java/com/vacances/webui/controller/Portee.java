@@ -102,7 +102,8 @@ public class Portee {
     }
 
     public List<Map<String, Object>> annonces() {
-        return reduire(api.liste("/api/annonces"), "logementId");
+        // /gestion : toutes les annonces, brouillons et annonces retirées compris
+        return reduire(api.liste("/api/annonces/gestion"), "logementId");
     }
 
     /** Un client est visible s'il a au moins une réservation dans le périmètre. */
