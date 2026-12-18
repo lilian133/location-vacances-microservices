@@ -2,6 +2,7 @@ package com.vacances.webui.controller;
 
 import com.vacances.webui.api.ApiClient;
 import com.vacances.webui.api.ApiException;
+import com.vacances.webui.security.SessionUser;
 import com.vacances.webui.util.Pages;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -72,8 +73,14 @@ public class PublicController {
                          @RequestParam(required = false) String arrivee,
                          @RequestParam(required = false) String depart,
                          @RequestParam(required = false) String voyageurs,
+                         jakarta.servlet.http.HttpSession session,
                          Model model) {
         Map<String, Object> annonce = api.objet("/api/annonces/" + id);
+        // Un brouillon ou une annonce retirée n'est visible que du personnel
+        SessionUser courant = (SessionUser) session.getAttribute("user");
+        if (!"PUBLIEE".equals(annonce.get("statut")) && (courant == null || !courant.isStaff())) {
+            throw new ApiException(404, "Cette annonce n'est pas (ou plus) publiée.");
+        }
         model.addAttribute("annonce", annonce);
         Object logementId = annonce.get("logementId");
         model.addAttribute("logement", libelles.logement(logementId));

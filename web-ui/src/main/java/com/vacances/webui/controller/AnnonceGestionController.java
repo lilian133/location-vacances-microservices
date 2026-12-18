@@ -33,12 +33,23 @@ public class AnnonceGestionController {
     }
 
     @GetMapping
-    public String liste(@RequestParam(required = false) String q, @RequestParam(defaultValue = "1") int page, Model model) {
-        List<Map<String, Object>> liste = portee.annonces().stream()
+    public String liste(@RequestParam(required = false) String q, @RequestParam(required = false) String statut,
+                        @RequestParam(defaultValue = "1") int page, Model model) {
+        List<Map<String, Object>> recherchees = portee.annonces().stream()
                 .filter(a -> Texte.contient(q, a.get("titre"), a.get("ville"), a.get("id"))).toList();
-        Pages.Page p = Pages.paginer(liste, page, 8, "/gestion/annonces", GestionController.filtre("q", q));
+        // Compteurs des onglets (Brouillons / Publiées / Retirées), calculés avant le filtre de statut
+        Map<String, Object> comptes = GestionController.filtre("TOUTES", recherchees.size(), "BROUILLON", 0L, "PUBLIEE", 0L, "RETIREE", 0L);
+        for (String s : List.of("BROUILLON", "PUBLIEE", "RETIREE")) {
+            comptes.put(s, recherchees.stream().filter(a -> s.equals(a.get("statut"))).count());
+        }
+        String st = statut == null || statut.isBlank() ? null : statut;
+        List<Map<String, Object>> liste = recherchees.stream().filter(a -> st == null || st.equals(a.get("statut"))).toList();
+        Map<String, Object> f = GestionController.filtre("q", q, "statut", st);
+        Pages.Page p = Pages.paginer(liste, page, 8, "/gestion/annonces", f);
         model.addAttribute("p", p);
-        model.addAttribute("f", GestionController.filtre("q", q));
+        model.addAttribute("f", f);
+        model.addAttribute("comptes", comptes);
+        model.addAttribute("statutsAnnonce", List.of("BROUILLON", "PUBLIEE", "RETIREE"));
         model.addAttribute("photos", libelles.photosLogements(Libelles.ids(p.getElements(), "logementId")));
         return "gestion/annonces";
     }

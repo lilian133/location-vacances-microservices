@@ -83,7 +83,9 @@ public class GestionController {
         List<Map<String, Object>> sejours = portee.sejours();
         model.addAttribute("nbAgences", portee.limitee() ? (portee.agenceId() == null ? 0 : 1) : api.liste("/api/agences").size());
         model.addAttribute("nbLogements", portee.logements().size());
-        model.addAttribute("nbAnnonces", portee.annonces().size());
+        List<Map<String, Object>> annoncesVisibles = portee.annonces();
+        model.addAttribute("nbAnnonces", annoncesVisibles.size());
+        model.addAttribute("nbBrouillons", annoncesVisibles.stream().filter(a -> "BROUILLON".equals(a.get("statut"))).count());
         model.addAttribute("nbClients", reservations.stream().map(r -> r.get("clientId")).distinct().count());
         model.addAttribute("nbReservations", reservations.size());
         model.addAttribute("nbEnAttente", reservations.stream().filter(r -> "EN_ATTENTE".equals(r.get("statut"))).count());

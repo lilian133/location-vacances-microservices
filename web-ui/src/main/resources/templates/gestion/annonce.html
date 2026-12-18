@@ -11,10 +11,11 @@
     <form th:if="${annonce.statut != 'PUBLIEE'}" th:action="@{/gestion/annonces/{id}/publier(id=${annonce.id})}" method="post"><input th:replace="~{fragments :: csrf}"><button class="btn btn-sun" type="submit"><i class="bi bi-rocket-takeoff"></i> Publier</button></form>
     <form th:if="${annonce.statut == 'PUBLIEE'}" th:action="@{/gestion/annonces/{id}/retirer(id=${annonce.id})}" method="post" data-confirm="Retirer l'annonce du site ?"><input th:replace="~{fragments :: csrf}"><button class="btn btn-ghost" type="submit"><i class="bi bi-eye-slash"></i> Retirer</button></form>
     <form th:action="@{/gestion/annonces/{id}/synchroniser(id=${annonce.id})}" method="post"><input th:replace="~{fragments :: csrf}"><button class="btn btn-soft" type="submit" title="Recopie prix, capacité et équipements du logement"><i class="bi bi-arrow-repeat"></i> Synchroniser</button></form>
-    <a class="btn btn-soft" th:href="@{/annonces/{id}(id=${annonce.id})}"><i class="bi bi-eye"></i> Voir la page publique</a>
+    <a class="btn btn-soft" th:href="@{/annonces/{id}(id=${annonce.id})}"><i class="bi bi-eye"></i> <span th:text="${annonce.statut == 'PUBLIEE'} ? 'Voir la page publique' : 'Aperçu'">Voir la page publique</span></a>
   </div>
 </div>
 
+<div class="alert alert-info d-flex gap-2 align-items-start" th:if="${annonce.statut == 'BROUILLON'}"><i class="bi bi-pencil-square fs-4"></i><div><strong>Brouillon.</strong> Cette annonce n'est visible que du personnel. Complétez le texte, ouvrez des périodes et fixez les tarifs, puis cliquez sur « Publier ».</div></div>
 <div class="alert alert-warning d-flex gap-2 align-items-start" th:if="${sansPeriodeOuverte}">
   <i class="bi bi-calendar-x fs-4"></i>
   <div><strong>Aucune période n'est ouverte à la location.</strong> Tant qu'aucune période « Disponible » ne couvre tout le séjour demandé, les clients voient « Dates non ouvertes à la location ».
