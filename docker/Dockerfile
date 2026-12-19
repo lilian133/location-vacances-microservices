@@ -8,11 +8,14 @@ ARG MODULE
 WORKDIR /build
 # 1) On copie d'abord le seul pom.xml : les dependances sont telechargees dans une couche mise en cache,
 #    donc un changement de code ne relance pas le telechargement.
+#    Le cache Maven (/root/.m2) est PARTAGE entre les 10 modules (sharing=locked : une construction a la fois) :
+#    chaque bibliotheque n'est telechargee qu'une seule fois, et Maven reessaie si une connexion coupe.
+ENV MAVEN_OPTS="-Dmaven.wagon.http.retryHandler.count=10 -Dmaven.wagon.httpconnectionManager.ttlSeconds=120 -Dmaven.wagon.http.pool=false"
 COPY ${MODULE}/pom.xml .
-RUN mvn -B -q dependency:go-offline || true
+RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B -q dependency:go-offline || true
 # 2) Puis le code source, et on empaquette sans lancer les tests.
 COPY ${MODULE}/src ./src
-RUN mvn -B -q package -DskipTests && cp target/*.jar /build/app.jar
+RUN --mount=type=cache,target=/root/.m2,sharing=locked mvn -B -q package -DskipTests && cp target/*.jar /build/app.jar
 
 # ---------- Etape 2 : execution ----------
 FROM eclipse-temurin:21-jre-alpine
