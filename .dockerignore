@@ -1,0 +1,8 @@
+.git
+.idea
+**/*.iml
+**/target
+**/uploads
+**/HELP.md
+docs
+.env

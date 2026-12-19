@@ -1,0 +1,267 @@
+# Lancement de toute l'application : docker compose up --build -d
+# Prerequis : copier .env.example en .env et remplir les valeurs (voir docker/README.md).
+#
+# Securite : seuls la gateway (8080) et le web-ui (8090) sont publies sur la machine hote.
+# PostgreSQL, Eureka et les services restent dans le reseau interne Docker.
+
+name: location-vacances
+
+# Variables communes a tous les services Spring (ancre YAML reutilisee plus bas)
+x-spring-env: &spring-env
+  # Dans Docker, "localhost" designe le conteneur lui-meme : on pointe donc vers le nom du service Eureka.
+  EUREKA_CLIENT_SERVICEURL_DEFAULTZONE: http://discovery-server:8761/eureka/
+  # Les services s'enregistrent avec leur adresse IP (le nom de conteneur change a chaque creation).
+  EUREKA_INSTANCE_PREFER_IP_ADDRESS: "true"
+  SPRING_JPA_SHOW_SQL: "false"
+
+x-service: &service
+  restart: unless-stopped
+  mem_limit: 512m
+  networks: [interne]
+
+services:
+
+  # ------------------------------------------------------------ Base de donnees
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans le fichier .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./docker/postgres/init-databases.sql:/docker-entrypoint-initdb.d/init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks: [interne]
+
+  # ------------------------------------------------------------ Annuaire des services (Eureka)
+  discovery-server:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: discovery-server, PORT: "8761" }
+    image: location-vacances/discovery-server
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8761"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 20s
+
+  # ------------------------------------------------------------ Point d'entree (gateway) : publie sur 8080
+  api-gateway:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: api-gateway, PORT: "8080" }
+    image: location-vacances/api-gateway
+    environment:
+      <<: *spring-env
+      JWT_SECRET: ${JWT_SECRET:?Renseignez JWT_SECRET dans le fichier .env}
+    depends_on:
+      discovery-server: { condition: service_healthy }
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8080"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 25s
+
+  # ------------------------------------------------------------ user-service (8081) - base user_db
+  user-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: user-service, PORT: "8081" }
+    image: location-vacances/user-service
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/user_db
+      DB_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans le fichier .env}
+      JWT_SECRET: ${JWT_SECRET:?Renseignez JWT_SECRET dans le fichier .env}
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8081"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+  # ------------------------------------------------------------ property-service (8082) - base property_db
+  property-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: property-service, PORT: "8082" }
+    image: location-vacances/property-service
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/property_db
+      DB_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans le fichier .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8082"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+  # ------------------------------------------------------------ listing-service (8083) - base listing_db
+  listing-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: listing-service, PORT: "8083" }
+    image: location-vacances/listing-service
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/listing_db
+      DB_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans le fichier .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8083"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+  # ------------------------------------------------------------ booking-service (8084) - base booking_db
+  booking-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: booking-service, PORT: "8084" }
+    image: location-vacances/booking-service
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/booking_db
+      DB_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans le fichier .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8084"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+  # ------------------------------------------------------------ payment-service (8085) - base payment_db
+  payment-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: payment-service, PORT: "8085" }
+    image: location-vacances/payment-service
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/payment_db
+      DB_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans le fichier .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8085"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+  # ------------------------------------------------------------ review-service (8086) - base review_db
+  review-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: review-service, PORT: "8086" }
+    image: location-vacances/review-service
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/review_db
+      DB_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans le fichier .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8086"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+  # ------------------------------------------------------------ notification-service (8087) - base notification_db
+  notification-service:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: notification-service, PORT: "8087" }
+    image: location-vacances/notification-service
+    environment:
+      <<: *spring-env
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/notification_db
+      DB_PASSWORD: ${DB_PASSWORD:?Renseignez DB_PASSWORD dans le fichier .env}
+    depends_on:
+      postgres: { condition: service_healthy }
+      discovery-server: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "nc -z localhost 8087"]
+      interval: 5s
+      timeout: 3s
+      retries: 40
+      start_period: 30s
+
+  # ------------------------------------------------------------ Interface web : publiee sur 8090
+  web-ui:
+    <<: *service
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+      args: { MODULE: web-ui, PORT: "8090" }
+    image: location-vacances/web-ui
+    environment:
+      # Le web-ui ne connait que la gateway
+      GATEWAY_URL: http://api-gateway:8080
+      # Photos envoyees depuis l'appareil : dossier conserve dans un volume
+      APP_UPLOADS_DIR: /app/uploads
+    volumes:
+      - uploads:/app/uploads
+    depends_on:
+      api-gateway: { condition: service_healthy }
+      user-service: { condition: service_healthy }
+      property-service: { condition: service_healthy }
+      listing-service: { condition: service_healthy }
+      booking-service: { condition: service_healthy }
+      payment-service: { condition: service_healthy }
+      review-service: { condition: service_healthy }
+      notification-service: { condition: service_healthy }
+    ports:
+      - "8090:8090"
+
+networks:
+  interne:
+
+volumes:
+  pgdata:    # donnees PostgreSQL
+  uploads:   # photos des logements envoyees depuis l'appareil
