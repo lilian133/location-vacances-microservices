@@ -1,7 +1,7 @@
 # Location de vacances - Microservices
 
 Application web de gestion d'agences de location de vacances, construite sur une architecture microservices
-(Spring Boot, Spring Cloud, PostgreSQL). Projet d'Architecture logicielle - ENSA Agadir.
+(Spring Boot, Spring Cloud, PostgreSQL).
 
 ## Fonctionnalites
 - Visiteurs : recherche d'annonces (ville, dates, voyageurs, equipements), fiche detaillee avec photos et avis.
